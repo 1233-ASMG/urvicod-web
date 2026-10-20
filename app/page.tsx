@@ -16,7 +16,8 @@ const datosEstructurados = {
   areaServed: siteConfig.ciudades.map((ciudad) => ({ '@type': 'City', name: ciudad })),
   address: { '@type': 'PostalAddress', addressLocality: 'Villavicencio', addressCountry: 'CO' },
   priceRange: '$$',
-  sameAs: [siteConfig.portafolio, siteConfig.github],
+  // Perfiles oficiales: ayudan a Google a asociar la marca URVICOD
+  sameAs: [siteConfig.portafolio, siteConfig.github, siteConfig.facebook].filter(Boolean),
 }
 
 /**

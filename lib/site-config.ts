@@ -14,9 +14,8 @@ export const siteConfig = {
   correo: 'aaronmotta5@gmail.com',
   portafolio: 'https://portafolio-murex-six-43.vercel.app/#presentacion',
   github: 'https://github.com/1233-ASMG',
-  // Facebook aún no existe: queda el espacio reservado. Cuando lo crees,
-  // reemplaza `null` por la URL, ej. 'https://facebook.com/urvicod'
-  facebook: null as string | null,
+  // Página oficial de Facebook de URVICOD (creada en oct. 2026)
+  facebook: 'https://www.facebook.com/profile.php?id=61586923180349' as string | null,
   ciudades: ['Villavicencio', 'Bogotá', 'Acacías'],
   moneda: 'COP',
 } as const
