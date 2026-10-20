@@ -38,7 +38,7 @@ Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas camb
 
 - **Precios:** edita `lib/catalogo.ts` (se actualiza la sección Precios y el Cotizador).
 - **WhatsApp/correo/ciudades:** edita `lib/site-config.ts`.
-- **Facebook:** cuando crees la página, pon la URL en `facebook` dentro de `lib/site-config.ts` (el espacio ya está reservado en el pie de página).
+- **Facebook:** la página oficial ya está conectada en `facebook` dentro de `lib/site-config.ts` y se muestra en el pie de página.
 - **Textos del chatbot:** edita las `reglas` en `components/chat-asistente.tsx`.
 
 ## Seguridad (OWASP)
