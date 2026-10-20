@@ -149,7 +149,7 @@ export function ChatAsistente() {
                     key={sugerencia}
                     type="button"
                     onClick={() => enviar(sugerencia)}
-                    className="rounded-full border border-sky-400/40 px-3 py-1.5 text-xs text-sky-200 hover:bg-sky-400/10"
+                    className="min-h-10 rounded-full border border-sky-400/40 px-3 py-2 text-xs text-sky-200 hover:bg-sky-400/10"
                   >
                     {sugerencia}
                   </button>
