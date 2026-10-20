@@ -1,0 +1,34 @@
+# Dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next
+/out
+
+# Producción
+/build
+
+# Variables de entorno (NUNCA subir secretos)
+.env
+.env*.local
+!.env.example
+
+# Sistema y editores
+.DS_Store
+*.pem
+.idea
+.vscode/*
+
+# Registros y depuración
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Referencia local del prototipo original (no hace parte del proyecto)
+/_prototipo_ref
+
+# Vercel
+.vercel
