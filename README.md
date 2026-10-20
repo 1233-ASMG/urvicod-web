@@ -28,7 +28,7 @@ Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas camb
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | Páginas y layout (`page.tsx`, `layout.tsx`, `privacidad/`, SEO: `sitemap.ts`, `robots.ts`) |
+| `app/` | Rutas y layout compartido: inicio (`page.tsx`), `proyectos/` (proyectos + presentación), `cotizar/` (cotizador + FAQ), `privacidad/`, SEO (`sitemap.ts`, `robots.ts`) |
 | `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `chat-asistente`, etc. |
 | `lib/site-config.ts` | **Único lugar** para editar contacto, WhatsApp, correo, ciudades y redes |
 | `lib/catalogo.ts` | **Único lugar** para editar precios públicos (COP) y paquetes |
