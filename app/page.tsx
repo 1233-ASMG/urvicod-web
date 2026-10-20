@@ -1,13 +1,7 @@
-import { ChatAsistente } from '@/components/chat-asistente'
-import { Cotizador } from '@/components/cotizador'
-import { EncabezadoSitio } from '@/components/encabezado-sitio'
-import { Faq } from '@/components/faq'
 import { Hero } from '@/components/hero'
-import { PieSitio } from '@/components/pie-sitio'
 import { Precios } from '@/components/precios'
 import { Proceso } from '@/components/proceso-cobertura'
-import { Presentacion } from '@/components/presentacion'
-import { Proyectos } from '@/components/proyectos'
+import { ResumenProyectos } from '@/components/resumen-proyectos'
 import { Servicios } from '@/components/servicios'
 import { siteConfig } from '@/lib/site-config'
 
@@ -26,33 +20,23 @@ const datosEstructurados = {
 }
 
 /**
- * Página principal URVICOD (una sola página, responsive):
- * Hero -> Servicios -> Proyectos -> Presentación -> Proceso/Cobertura -> Precios -> Cotizador -> FAQ -> Footer + Chat.
+ * Página principal URVICOD (estructura híbrida y corta):
+ * Hero -> Servicios -> Resumen de proyectos -> Proceso/Cobertura -> Precios.
+ * Proyectos completos + Presentación viven en /proyectos y
+ * Cotizador + Preguntas en /cotizar (ver app/proyectos y app/cotizar).
+ * Encabezado, pie y chat vienen del layout raíz.
  */
 export default function PaginaPrincipal() {
   return (
     <>
-      {/* Mejora de accesibilidad: saltar directo al contenido */}
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-sky-500 focus:px-4 focus:py-2 focus:text-white"
-      >
-        Saltar al contenido
-      </a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados) }} />
-      <EncabezadoSitio />
       <main id="contenido">
         <Hero />
         <Servicios />
-        <Proyectos />
-        <Presentacion />
+        <ResumenProyectos />
         <Proceso />
         <Precios />
-        <Cotizador />
-        <Faq />
       </main>
-      <PieSitio />
-      <ChatAsistente />
     </>
   )
 }

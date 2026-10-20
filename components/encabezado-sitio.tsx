@@ -12,12 +12,12 @@ export function EncabezadoSitio() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[oklch(0.16_0.04_262/0.85)] backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
-        <a href="#inicio" aria-label="URVICOD, ir al inicio" onClick={() => setAbierto(false)}>
+        <a href="/" aria-label="URVICOD, ir al inicio" onClick={() => setAbierto(false)}>
           <Logo />
         </a>
 
-        {/* Navegación de escritorio */}
-        <nav aria-label="Navegación principal" className="hidden items-center gap-6 lg:flex">
+        {/* Navegación de escritorio (solo pantallas anchas: en tablet se usa el menú hamburguesa para que nunca se desborde) */}
+        <nav aria-label="Navegación principal" className="hidden items-center gap-5 xl:flex">
           {navLinks.map((enlace) => (
             <a key={enlace.href} href={enlace.href} className="text-sm text-slate-300 transition-colors hover:text-white">
               {enlace.label}
@@ -37,7 +37,7 @@ export function EncabezadoSitio() {
         {/* Botón de menú móvil */}
         <button
           type="button"
-          className="rounded-md p-2 text-slate-200 hover:bg-white/10 lg:hidden"
+          className="rounded-md p-2 text-slate-200 hover:bg-white/10 xl:hidden"
           aria-expanded={abierto}
           aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
           onClick={() => setAbierto((valor) => !valor)}
@@ -48,7 +48,7 @@ export function EncabezadoSitio() {
 
       {/* Panel de menú móvil */}
       {abierto && (
-        <nav aria-label="Navegación móvil" className="border-t border-white/10 px-4 pt-2 pb-4 lg:hidden">
+        <nav aria-label="Navegación móvil" className="border-t border-white/10 px-4 pt-2 pb-4 xl:hidden">
           {navLinks.map((enlace) => (
             <a
               key={enlace.href}

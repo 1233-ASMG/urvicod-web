@@ -21,15 +21,18 @@ export const siteConfig = {
   moneda: 'COP',
 } as const
 
-/** Enlaces del menú principal (anclas de la página). */
+/**
+ * Enlaces del menú principal.
+ * Estructura híbrida: Servicios/Proceso/Precios viven en el inicio (anclas),
+ * Proyectos+Presentación y Cotizar+Preguntas son páginas independientes.
+ */
 export const navLinks = [
-  { href: '#servicios', label: 'Servicios' },
-  { href: '#proyectos', label: 'Proyectos' },
-  { href: '#presentacion', label: 'Presentación' },
-  { href: '#proceso', label: 'Proceso' },
-  { href: '#precios', label: 'Precios' },
-  { href: '#cotizar', label: 'Cotizar' },
-  { href: '#faq', label: 'Preguntas' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#proceso', label: 'Proceso' },
+  { href: '/#precios', label: 'Precios' },
+  { href: '/proyectos', label: 'Proyectos' },
+  { href: '/cotizar', label: 'Cotizar' },
+  { href: '/cotizar#faq', label: 'Preguntas' },
 ] as const
 
 /** Construye un enlace de WhatsApp con mensaje prellenado (seguro, codificado). */

@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
+import { ChatAsistente } from '@/components/chat-asistente'
+import { EncabezadoSitio } from '@/components/encabezado-sitio'
+import { PieSitio } from '@/components/pie-sitio'
 import './globals.css'
 
 /** Tipografías optimizadas por Next (se descargan en build, sin llamadas externas en el cliente). */
@@ -44,10 +47,26 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
+/**
+ * Layout raíz: encabezado, pie y chat se comparten en TODAS las páginas
+ * (inicio, /proyectos, /cotizar, /privacidad) desde un solo lugar.
+ */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="overflow-x-hidden antialiased">
+        {/* Mejora de accesibilidad: saltar directo al contenido */}
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-sky-500 focus:px-4 focus:py-2 focus:text-white"
+        >
+          Saltar al contenido
+        </a>
+        <EncabezadoSitio />
+        {children}
+        <PieSitio />
+        <ChatAsistente />
+      </body>
     </html>
   )
 }

@@ -51,7 +51,7 @@ export function Precios() {
                   ))}
                 </ul>
                 <a
-                  href="#cotizar"
+                  href="/cotizar"
                   className="mt-auto inline-flex justify-center rounded-full border border-sky-400/50 px-5 py-2.5 text-sm font-semibold text-sky-200 transition-colors hover:bg-sky-500 hover:text-white"
                 >
                   Cotizar este servicio

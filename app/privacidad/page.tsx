@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Logo } from '@/components/logo'
 import { siteConfig } from '@/lib/site-config'
 
 export const metadata: Metadata = {
@@ -11,11 +10,8 @@ export const metadata: Metadata = {
 /** Política de datos simple y honesta (Fase 1: no hay base de datos ni seguimiento oculto). */
 export default function PaginaPrivacidad() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 md:px-6">
-      <Link href="/" className="inline-block" aria-label="Volver al inicio de URVICOD">
-        <Logo />
-      </Link>
-      <h1 className="mt-10 text-3xl font-bold md:text-4xl">Política de tratamiento de datos personales</h1>
+    <main id="contenido" className="mx-auto max-w-3xl px-4 pt-28 pb-16 md:px-6">
+      <h1 className="text-3xl font-bold md:text-4xl">Política de tratamiento de datos personales</h1>
       <p className="mt-2 text-sm text-slate-400">En el marco de la Ley 1581 de 2012 y el Decreto 1377 de 2013 (Colombia).</p>
 
       <div className="mt-8 flex flex-col gap-6 leading-relaxed text-slate-300">

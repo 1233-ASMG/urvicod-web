@@ -39,7 +39,7 @@ export function Hero() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
-              href="#cotizar"
+              href="/cotizar"
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-6 py-3 font-semibold text-white transition-transform hover:scale-105"
             >
               Cotizar mi proyecto

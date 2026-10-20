@@ -27,9 +27,9 @@ export function PieSitio() {
             </a>
             <a
               href={`mailto:${siteConfig.correo}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 font-semibold hover:bg-white/10"
+              className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 font-semibold break-all hover:bg-white/10"
             >
-              <Mail className="size-4" aria-hidden="true" />
+              <Mail className="size-4 shrink-0" aria-hidden="true" />
               {siteConfig.correo}
             </a>
           </div>
@@ -83,7 +83,7 @@ export function PieSitio() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="size-4 shrink-0 text-sky-400" aria-hidden="true" />
-                <a href={`mailto:${siteConfig.correo}`} className="hover:text-white">
+                <a href={`mailto:${siteConfig.correo}`} className="break-all hover:text-white">
                   {siteConfig.correo}
                 </a>
               </li>
@@ -94,7 +94,7 @@ export function PieSitio() {
             </ul>
 
             <h3 className="mt-6 mb-3 text-sm font-semibold">Síguenos</h3>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {siteConfig.facebook ? (
                 <a href={siteConfig.facebook} target="_blank" rel="noopener noreferrer" aria-label="URVICOD en Facebook" className="rounded-full border border-white/15 p-2.5 hover:bg-white/10">
                   <Facebook className="size-4" aria-hidden="true" />
