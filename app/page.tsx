@@ -6,6 +6,7 @@ import { Hero } from '@/components/hero'
 import { PieSitio } from '@/components/pie-sitio'
 import { Precios } from '@/components/precios'
 import { Proceso } from '@/components/proceso-cobertura'
+import { Presentacion } from '@/components/presentacion'
 import { Proyectos } from '@/components/proyectos'
 import { Servicios } from '@/components/servicios'
 import { siteConfig } from '@/lib/site-config'
@@ -26,7 +27,7 @@ const datosEstructurados = {
 
 /**
  * Página principal URVICOD (una sola página, responsive):
- * Hero -> Servicios -> Proyectos -> Proceso/Cobertura -> Precios -> Cotizador -> FAQ -> Footer + Chat.
+ * Hero -> Servicios -> Proyectos -> Presentación -> Proceso/Cobertura -> Precios -> Cotizador -> FAQ -> Footer + Chat.
  */
 export default function PaginaPrincipal() {
   return (
@@ -44,6 +45,7 @@ export default function PaginaPrincipal() {
         <Hero />
         <Servicios />
         <Proyectos />
+        <Presentacion />
         <Proceso />
         <Precios />
         <Cotizador />
