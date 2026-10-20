@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import { ArrowUpRight, Facebook, Github, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { Logo, MarcaLogo } from '@/components/logo'
 import { Reveal } from '@/components/reveal'
@@ -47,6 +49,16 @@ export function PieSitio() {
                 Ver su portafolio <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </a>
             </p>
+            {/* QR discreto: lleva a la vista rápida /qr (presentación + servicios + cotizar) */}
+            <Link href="/qr" className="group mt-2 flex w-fit items-center gap-3" aria-label="Abrir la versión rápida de URVICOD para celular">
+              <span className="rounded-xl bg-white p-1.5 transition-transform group-hover:scale-105">
+                <Image src="/qr-urvicod.png" alt="Código QR de URVICOD" width={160} height={160} className="size-16" />
+              </span>
+              <span className="text-sm">
+                <span className="block font-medium text-slate-200">¿En el computador?</span>
+                <span className="block text-slate-400">Escanea y cotiza desde tu celular</span>
+              </span>
+            </Link>
           </div>
 
           <nav aria-label="Enlaces del pie de página">
