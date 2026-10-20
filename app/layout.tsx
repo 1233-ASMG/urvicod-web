@@ -9,7 +9,7 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk', display: 'swap' })
 
-const urlBase = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
+const urlBase = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://urvicod-web.vercel.app'
 
 /** Metadatos SEO y de redes sociales (Open Graph). */
 export const metadata: Metadata = {
