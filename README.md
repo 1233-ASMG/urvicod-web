@@ -22,7 +22,7 @@ npm run build   # compilar producción (debe pasar sin errores)
 npm run start   # servir producción
 ```
 
-Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas cambiar `NEXT_PUBLIC_SITE_URL`. **No se requieren claves secretas en esta fase.**
+Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas cambiar `NEXT_PUBLIC_SITE_URL` o la URL de Play Store (`NEXT_PUBLIC_PLAY_STORE_URL`). **No se requieren claves secretas en esta fase.**
 
 ## Estructura
 
@@ -39,6 +39,7 @@ Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas camb
 - **Precios:** edita `lib/catalogo.ts` (se actualiza la sección Precios y el Cotizador).
 - **WhatsApp/correo/ciudades:** edita `lib/site-config.ts`.
 - **Facebook:** la página oficial ya está conectada en `facebook` dentro de `lib/site-config.ts` y se muestra en el pie de página.
+- **App Servicios Técnicos / Play Store:** edita `apps.serviciosTecnicos` en `lib/site-config.ts`, o define `NEXT_PUBLIC_PLAY_STORE_URL` cuando esté publicada.
 - **Textos del chatbot:** edita las `reglas` en `components/chat-asistente.tsx`.
 
 ## Seguridad (OWASP)

@@ -18,7 +18,25 @@ export const siteConfig = {
   facebook: 'https://www.facebook.com/profile.php?id=61586923180349' as string | null,
   ciudades: ['Villavicencio', 'Bogotá', 'Acacías'],
   moneda: 'COP',
+  /**
+   * App de servicios técnicos (producto URVICOD).
+   * urlPlayStore: placeholder hasta publicar en Play Store; también se puede
+   * sobreescribir con NEXT_PUBLIC_PLAY_STORE_URL sin tocar el código.
+   */
+  apps: {
+    serviciosTecnicos: {
+      nombre: 'Servicios Técnicos',
+      tipo: 'App móvil y web',
+      urlWeb: 'https://servicios-tecnicos-app.vercel.app/',
+      urlPlayStore: 'https://play.google.com/store/apps/details?id=com.urvicod.serviciostecnicos',
+    },
+  },
 } as const
+
+/** URL de Play Store de la app de servicios técnicos (env gana sobre el placeholder). */
+export function urlPlayStoreServiciosTecnicos(): string {
+  return process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? siteConfig.apps.serviciosTecnicos.urlPlayStore
+}
 
 /**
  * Enlaces del menú principal.

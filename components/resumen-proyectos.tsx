@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Car, Wrench } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Car, Smartphone, Wrench } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
+import { siteConfig } from '@/lib/site-config'
 
 /**
  * Resumen breve de proyectos para el INICIO.
@@ -8,6 +9,11 @@ import { Reveal } from '@/components/reveal'
  * para que la página principal sea corta y directa en celular.
  */
 const resumen = [
+  {
+    icono: Smartphone,
+    nombre: siteConfig.apps.serviciosTecnicos.nombre,
+    texto: 'App de pedidos de reparación: computadoras, lavadoras, neveras, estufas y electricistas.',
+  },
   {
     icono: Wrench,
     nombre: 'MR SmartService',
@@ -43,7 +49,7 @@ export function ResumenProyectos() {
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
           {resumen.map((proyecto, i) => (
             <Reveal key={proyecto.nombre} delay={i * 100}>
               <Link
