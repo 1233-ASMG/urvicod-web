@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Car, Smartphone, Wrench } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Calculator, Car, Smartphone, Wrench } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { siteConfig } from '@/lib/site-config'
 
@@ -13,6 +13,11 @@ const resumen = [
     icono: Smartphone,
     nombre: siteConfig.apps.serviciosTecnicos.nombre,
     texto: 'App de pedidos de reparación: computadoras, lavadoras, neveras, estufas y electricistas.',
+  },
+  {
+    icono: Calculator,
+    nombre: siteConfig.apps.dalmatianCount.nombre,
+    texto: 'Contabilidad de escritorio para empresas (offline). No es factura electrónica.',
   },
   {
     icono: Wrench,
@@ -49,7 +54,7 @@ export function ResumenProyectos() {
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {resumen.map((proyecto, i) => (
             <Reveal key={proyecto.nombre} delay={i * 100}>
               <Link

@@ -19,9 +19,9 @@ export const siteConfig = {
   ciudades: ['Villavicencio', 'Bogotá', 'Acacías'],
   moneda: 'COP',
   /**
-   * App de servicios técnicos (producto URVICOD).
-   * urlPlayStore: placeholder hasta publicar en Play Store; también se puede
-   * sobreescribir con NEXT_PUBLIC_PLAY_STORE_URL sin tocar el código.
+   * Productos destacados de URVICOD.
+   * Las URLs de descarga/tienda se pueden sobreescribir con variables NEXT_PUBLIC_*
+   * sin tocar el código (ver helpers abajo y .env.example).
    */
   apps: {
     serviciosTecnicos: {
@@ -30,12 +30,33 @@ export const siteConfig = {
       urlWeb: 'https://servicios-tecnicos-app.vercel.app/',
       urlPlayStore: 'https://play.google.com/store/apps/details?id=com.urvicod.serviciostecnicos',
     },
+    /**
+     * DalmatianCount MYR — contabilidad de escritorio (Electron).
+     * urlInstalador vacío hasta que haya .exe / hosting; override con
+     * NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
+     */
+    dalmatianCount: {
+      nombre: 'DalmatianCount MYR',
+      tipo: 'Software de escritorio',
+      // Placeholder claro: sin instalador publicado aún (no inventar .exe).
+      urlInstalador: '',
+    },
   },
 } as const
 
 /** URL de Play Store de la app de servicios técnicos (env gana sobre el placeholder). */
 export function urlPlayStoreServiciosTecnicos(): string {
   return process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? siteConfig.apps.serviciosTecnicos.urlPlayStore
+}
+
+/**
+ * URL del instalador de DalmatianCount MYR.
+ * Vacío = aún no publicado; env NEXT_PUBLIC_DALMATIAN_INSTALLER_URL tiene prioridad.
+ */
+export function urlInstaladorDalmatianCount(): string {
+  const desdeEnv = process.env.NEXT_PUBLIC_DALMATIAN_INSTALLER_URL?.trim()
+  if (desdeEnv) return desdeEnv
+  return siteConfig.apps.dalmatianCount.urlInstalador
 }
 
 /**
