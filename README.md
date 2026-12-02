@@ -22,17 +22,22 @@ npm run build   # compilar producción (debe pasar sin errores)
 npm run start   # servir producción
 ```
 
-Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas cambiar `NEXT_PUBLIC_SITE_URL` o la URL de Play Store (`NEXT_PUBLIC_PLAY_STORE_URL`). **No se requieren claves secretas en esta fase.**
+Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing funciona sin secretos. El portal `/licencias` sí requiere Supabase + PEM privada (ver `docs/portal-licencias.md`). **Nunca subas PEM ni service role al repo.**
 
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | Rutas y layout compartido: inicio (`page.tsx`), `proyectos/` (proyectos + presentación), `cotizar/` (cotizador + FAQ), `privacidad/`, SEO (`sitemap.ts`, `robots.ts`) |
-| `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `chat-asistente`, etc. |
+| `app/(sitio)/` | Sitio público: inicio, `proyectos/`, `cotizar/`, `privacidad/`, `qr/` (+ layout con encabezado/pie/chat) |
+| `app/(portal)/licencias/` | Portal interno de licencias DalmatianCount MYR (auth Supabase) |
+| `app/api/licencias/generar/` | API server-side que firma `.lic` (Ed25519) y guarda historial |
+| `supabase/migrations/` | SQL de tabla `licencias` + RLS |
+| `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `portal-licencias`, etc. |
 | `lib/site-config.ts` | **Único lugar** para editar contacto, WhatsApp, correo, ciudades y redes |
 | `lib/catalogo.ts` | **Único lugar** para editar precios públicos (COP) y paquetes |
+| `lib/licencia-firma.ts` | Canonicalización + firma compatible con Dalmata-ERP |
 | `public/` | Favicon SVG y recursos estáticos |
+| `docs/portal-licencias.md` | Env vars de Vercel, migración SQL y guía rápida del vendedor |
 
 ## Cómo editar lo más común
 
@@ -55,12 +60,13 @@ Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas camb
 
 El cotizador envía el resumen por WhatsApp/correo del propio cliente y el asistente responde por reglas localmente. Detalle en `/privacidad`.
 
-## Despliegue en Vercel (cuando se apruebe)
+## Despliegue en Vercel
 
-1. Subir este repo privado a GitHub (`1233-ASMG/urvicod-web`).
-2. En [vercel.com](https://vercel.com) → *Add New Project* → importar el repo.
-3. Framework: Next.js (autodetectado). Sin variables obligatorias en Fase 1.
-4. Deploy. Quedará en un subdominio `*.vercel.app` gratuito; el dominio propio se conecta luego en *Settings → Domains*.
+1. Repo: `1233-ASMG/urvicod-web`.
+2. Framework: Next.js (autodetectado).
+3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY`, `DALMATA_LICENCIA_PRIVADA`).
+4. Aplica `supabase/migrations/20261202_licencias.sql` en el SQL Editor de Supabase y crea usuarios vendedor en Auth.
+5. Deploy. Sitio: `*.vercel.app` (o dominio propio). Portal: `/licencias`.
 
 ## Versionamiento
 
