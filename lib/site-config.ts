@@ -32,14 +32,14 @@ export const siteConfig = {
     },
     /**
      * DalmatianCount MYR — contabilidad de escritorio (Electron).
-     * urlInstalador vacío hasta que haya .exe / hosting; override con
+     * urlInstalador: Release v0.1.0 de Dalmata-ERP; override con
      * NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
      */
     dalmatianCount: {
       nombre: 'DalmatianCount MYR',
       tipo: 'Software de escritorio',
-      // Placeholder claro: sin instalador publicado aún (no inventar .exe).
-      urlInstalador: '',
+      urlInstalador:
+        'https://github.com/1233-ASMG/Dalmata-ERP/releases/download/v0.1.0/DalmatianCount.MYR.Setup.0.1.0.exe',
     },
   },
 } as const
@@ -51,7 +51,7 @@ export function urlPlayStoreServiciosTecnicos(): string {
 
 /**
  * URL del instalador de DalmatianCount MYR.
- * Vacío = aún no publicado; env NEXT_PUBLIC_DALMATIAN_INSTALLER_URL tiene prioridad.
+ * env NEXT_PUBLIC_DALMATIAN_INSTALLER_URL tiene prioridad sobre site-config.
  */
 export function urlInstaladorDalmatianCount(): string {
   const desdeEnv = process.env.NEXT_PUBLIC_DALMATIAN_INSTALLER_URL?.trim()

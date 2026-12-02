@@ -40,7 +40,7 @@ Variables de entorno: copia `.env.example` a `.env.local` solo si necesitas camb
 - **WhatsApp/correo/ciudades:** edita `lib/site-config.ts`.
 - **Facebook:** la página oficial ya está conectada en `facebook` dentro de `lib/site-config.ts` y se muestra en el pie de página.
 - **App Servicios Técnicos / Play Store:** edita `apps.serviciosTecnicos` en `lib/site-config.ts`, o define `NEXT_PUBLIC_PLAY_STORE_URL` cuando esté publicada.
-- **DalmatianCount MYR / instalador:** edita `apps.dalmatianCount.urlInstalador` en `lib/site-config.ts`, o define `NEXT_PUBLIC_DALMATIAN_INSTALLER_URL` cuando haya un .exe alojado.
+- **DalmatianCount MYR / instalador:** ya apunta al Release v0.1.0; cambia `apps.dalmatianCount.urlInstalador` en `lib/site-config.ts` o `NEXT_PUBLIC_DALMATIAN_INSTALLER_URL` para otra versión.
 - **Textos del chatbot:** edita las `reglas` en `components/chat-asistente.tsx`.
 
 ## Seguridad (OWASP)
