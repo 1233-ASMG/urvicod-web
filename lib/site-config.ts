@@ -18,7 +18,46 @@ export const siteConfig = {
   facebook: 'https://www.facebook.com/profile.php?id=61586923180349' as string | null,
   ciudades: ['Villavicencio', 'Bogotá', 'Acacías'],
   moneda: 'COP',
+  /**
+   * Productos destacados de URVICOD.
+   * Las URLs de descarga/tienda se pueden sobreescribir con variables NEXT_PUBLIC_*
+   * sin tocar el código (ver helpers abajo y .env.example).
+   */
+  apps: {
+    serviciosTecnicos: {
+      nombre: 'Servicios Técnicos',
+      tipo: 'App móvil y web',
+      urlWeb: 'https://servicios-tecnicos-app.vercel.app/',
+      urlPlayStore: 'https://play.google.com/store/apps/details?id=com.urvicod.serviciostecnicos',
+    },
+    /**
+     * DalmatianCount MYR — contabilidad de escritorio (Electron).
+     * urlInstalador: Release v0.1.0 de Dalmata-ERP; override con
+     * NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
+     */
+    dalmatianCount: {
+      nombre: 'DalmatianCount MYR',
+      tipo: 'Software de escritorio',
+      urlInstalador:
+        'https://github.com/1233-ASMG/Dalmata-ERP/releases/download/v0.1.0/DalmatianCount.MYR.Setup.0.1.0.exe',
+    },
+  },
 } as const
+
+/** URL de Play Store de la app de servicios técnicos (env gana sobre el placeholder). */
+export function urlPlayStoreServiciosTecnicos(): string {
+  return process.env.NEXT_PUBLIC_PLAY_STORE_URL ?? siteConfig.apps.serviciosTecnicos.urlPlayStore
+}
+
+/**
+ * URL del instalador de DalmatianCount MYR.
+ * env NEXT_PUBLIC_DALMATIAN_INSTALLER_URL tiene prioridad sobre site-config.
+ */
+export function urlInstaladorDalmatianCount(): string {
+  const desdeEnv = process.env.NEXT_PUBLIC_DALMATIAN_INSTALLER_URL?.trim()
+  if (desdeEnv) return desdeEnv
+  return siteConfig.apps.dalmatianCount.urlInstalador
+}
 
 /**
  * Enlaces del menú principal.
