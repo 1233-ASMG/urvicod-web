@@ -71,6 +71,8 @@ export const navLinks = [
   { href: '/proyectos', label: 'Proyectos' },
   { href: '/cotizar', label: 'Cotizar' },
   { href: '/cotizar#faq', label: 'Preguntas' },
+  // Portal interno (auth Supabase); visible de forma discreta para el equipo.
+  { href: '/licencias', label: 'Licencias' },
 ] as const
 
 /** Construye un enlace de WhatsApp con mensaje prellenado (seguro, codificado). */
