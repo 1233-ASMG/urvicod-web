@@ -9,7 +9,6 @@ type Campos = {
   nit: string
   razonSocial: string
   usuarios: string
-  actualizacionesHasta: string
 }
 
 const vacio: Campos = {
@@ -17,7 +16,6 @@ const vacio: Campos = {
   nit: '',
   razonSocial: '',
   usuarios: '3',
-  actualizacionesHasta: '',
 }
 
 /**
@@ -39,9 +37,8 @@ export function SolicitudLicenciaWhatsApp() {
     const nit = campos.nit.trim()
     const razonSocial = campos.razonSocial.trim()
     const usuarios = campos.usuarios.trim()
-    const actualizacionesHasta = campos.actualizacionesHasta.trim()
 
-    if (!equipo || !nit || !razonSocial || !usuarios || !actualizacionesHasta) {
+    if (!equipo || !nit || !razonSocial || !usuarios) {
       setError('Completa todos los campos para armar el mensaje de licencia.')
       return
     }
@@ -59,7 +56,6 @@ export function SolicitudLicenciaWhatsApp() {
       `NIT: ${nit}`,
       `Razón social: ${razonSocial}`,
       `Cupo de usuarios: ${Math.floor(cupo)}`,
-      `Actualizaciones hasta: ${actualizacionesHasta}`,
     ].join('\n')
 
     window.open(enlaceWhatsApp(mensaje), '_blank', 'noopener,noreferrer')
@@ -137,17 +133,6 @@ export function SolicitudLicenciaWhatsApp() {
               value={campos.razonSocial}
               onChange={actualizar('razonSocial')}
               placeholder="Empresa Ejemplo S.A.S."
-              className={claseCampo}
-            />
-          </label>
-
-          <label className="block text-xs">
-            <span className="mb-1.5 block text-slate-400">Actualizaciones hasta</span>
-            <input
-              required
-              type="date"
-              value={campos.actualizacionesHasta}
-              onChange={actualizar('actualizacionesHasta')}
               className={claseCampo}
             />
           </label>
