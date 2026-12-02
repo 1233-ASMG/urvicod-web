@@ -19,6 +19,12 @@ La web está en producción: https://urvicod-web.vercel.app
 - [ ] Revisar disponibilidad del dominio urvicod.com / urvicod.co y comprarlo
       a nombre propio cuando sea posible (aprox. $60.000-$200.000/año).
 
+## Portal de licencias
+
+- [x] Ruta `/licencias` + API de firma + migración SQL (marzo 2026 / PR portal).
+- [ ] Aaron: pegar env en Vercel y correr `supabase/migrations/20261202_licencias.sql`.
+- [ ] Aaron: crear usuarios vendedor en Supabase Auth (sin registro público).
+
 ## Prioridad baja (mejoras futuras)
 
 - [ ] Subir capturas reales de MR SmartService y MR SmartParking a /proyectos.
