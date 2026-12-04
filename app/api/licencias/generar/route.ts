@@ -22,9 +22,40 @@ type CuerpoOk = {
 
 type CuerpoError = { ok: false; error: string }
 
+/**
+ * Correos autorizados a emitir licencias (LICENCIAS_EMAILS_PERMITIDOS, separados por coma).
+ * Estar autenticado en Supabase NO basta: si el registro público está activo, cualquiera
+ * puede crear una cuenta. Sin la variable, el portal no emite licencias.
+ */
+function emailPermitido(email: string | undefined): boolean {
+  const lista = String(process.env.LICENCIAS_EMAILS_PERMITIDOS ?? '')
+    .split(/[,;\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+  return !!email && lista.includes(email.toLowerCase())
+}
+
+/** Solo peticiones desde el propio sitio (defensa extra contra CSRF). */
+function origenValido(request: Request): boolean {
+  const origen = request.headers.get('origin')
+  if (!origen) return false
+  try {
+    return new URL(origen).host === new URL(request.url).host
+  } catch {
+    return false
+  }
+}
+
 /** Genera y guarda una licencia firmada Ed25519 (mismo formato que emitir-licencia.mjs). */
 export async function POST(request: Request) {
   try {
+    if (!origenValido(request)) {
+      return NextResponse.json<CuerpoError>({ ok: false, error: 'Origen no permitido.' }, { status: 403 })
+    }
+    if (!(request.headers.get('content-type') ?? '').includes('application/json')) {
+      return NextResponse.json<CuerpoError>({ ok: false, error: 'Formato no permitido.' }, { status: 415 })
+    }
+
     const supabase = await crearClienteServer()
     const {
       data: { user },
@@ -33,6 +64,13 @@ export async function POST(request: Request) {
 
     if (errorAuth || !user) {
       return NextResponse.json<CuerpoError>({ ok: false, error: 'Debes iniciar sesión para generar licencias.' }, { status: 401 })
+    }
+
+    if (!emailPermitido(user.email)) {
+      return NextResponse.json<CuerpoError>(
+        { ok: false, error: 'Tu cuenta no está autorizada para emitir licencias.' },
+        { status: 403 },
+      )
     }
 
     let json: unknown
@@ -109,8 +147,8 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(respuesta)
   } catch (err) {
+    // El detalle queda en el log del servidor; al navegador solo un mensaje genérico.
     console.error('[licencias/generar]', err)
-    const mensaje = err instanceof Error ? err.message : 'Error inesperado'
-    return NextResponse.json<CuerpoError>({ ok: false, error: mensaje }, { status: 500 })
+    return NextResponse.json<CuerpoError>({ ok: false, error: 'Error inesperado. Intenta de nuevo.' }, { status: 500 })
   }
 }

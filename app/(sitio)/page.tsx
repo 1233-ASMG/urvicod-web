@@ -30,7 +30,7 @@ const datosEstructurados = {
 export default function PaginaPrincipal() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, '\\u003c') }} />
       <main id="contenido">
         <Hero />
         <Servicios />

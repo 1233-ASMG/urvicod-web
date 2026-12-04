@@ -81,6 +81,11 @@ export function parsearEntradaLicencia(cuerpo: unknown): EntradaLicencia {
   const actualizacionesHasta = String(raw.actualizacionesHasta ?? raw.actualizaciones_hasta ?? '').trim()
 
   if (!equipo) throw new Error('Pega el ID del equipo que te envía el cliente')
+  // Límites de longitud: evitan licencias o filas gigantes.
+  if (equipo.length > 128) throw new Error('El ID del equipo es demasiado largo')
+  if (nit.length > 20) throw new Error('El NIT es demasiado largo')
+  if (razonSocial.length > 200) throw new Error('La razón social es demasiado larga')
+  if (usuarios > 1000) throw new Error('El cupo de usuarios no puede pasar de 1000')
   if (!nit.replace(/\D/g, '')) throw new Error('Escribe el NIT de la empresa')
   if (!razonSocial) throw new Error('Escribe la razón social')
   if (!Number.isInteger(usuarios) || usuarios < 1) {
