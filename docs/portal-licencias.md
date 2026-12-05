@@ -1,6 +1,13 @@
 # Portal de licencias (`/licencias`)
 
-Interfaz interna para emitir archivos `.lic` de **DalmatianCount MYR** (mismo formato offline Ed25519 que `tools/emitir-licencia.mjs` en Dalmata-ERP).
+Interfaz interna para emitir licencias de dos programas distintos. Cada uno tiene su formato, su llave y su color en el portal:
+
+| Software | Color | Licencia | ID que envía el cliente | Llave en Vercel |
+|---|---|---|---|---|
+| **DalmatianCount MYR** | azul | archivo `.lic` (Ed25519, igual que `tools/emitir-licencia.mjs` de Dalmata-ERP) | ID de equipo: **32** caracteres | `DALMATA_LICENCIA_PRIVADA` |
+| **SmartParking** | ámbar | código de activación (JWT RS256, issuer `mrsmartservice`, `sid` 3) | Machine ID: **16** caracteres (opcional) | `SMARTPARKING_LICENCIA_PRIVADA` |
+
+El portal no deja mezclarlos: la API exige el producto (no hay valor por defecto) y rechaza un ID con el formato del otro programa. `npm run test:productos` lo verifica.
 
 ## Rutas y archivos
 
@@ -39,9 +46,13 @@ No subas el PEM ni el service role al repo. `.gitignore` ya ignora `*.pem` y `.e
 
 ## Uso vendedor (3 pasos)
 
-1. El cliente envía el **ID de equipo** desde el programa.
-2. En `/licencias` pegas ID, NIT, razón social, cupo y “actualizaciones hasta” → **Generar**.
-3. **Copiar** o **Descargar** el `.lic` y enviárselo (WhatsApp, correo o USB).
+1. El cliente instala el programa (Proyectos → Descargar) y te envía el ID que muestra en la pantalla de activación.
+2. En `/licencias` eliges la tarjeta del software (**DalmatianCount MYR** o **SmartParking**), pegas el ID y los datos → **Generar licencia de …**. Si el ID es del otro programa, el portal lo avisa y no genera.
+3. **Copiar** o **Descargar** y enviárselo (WhatsApp, correo o USB):
+   - DalmatianCount MYR: el cliente carga el archivo `DalmatianCount-<NIT>.lic`.
+   - SmartParking: el cliente pega el código en *Activar licencia* (`SmartParking-<NIT>.txt`).
+
+El historial muestra el software de cada licencia y se filtra con las pestañas *Todas / DalmatianCount MYR / SmartParking*.
 
 ## Notas de seguridad
 

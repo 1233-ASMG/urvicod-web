@@ -30,7 +30,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 | Carpeta | Contenido |
 |---|---|
 | `app/(sitio)/` | Sitio público: inicio, `proyectos/`, `cotizar/`, `privacidad/`, `qr/` (+ layout con encabezado/pie/chat) |
-| `app/(portal)/licencias/` | Portal interno de licencias DalmatianCount MYR (auth Supabase) |
+| `app/(portal)/licencias/` | Portal interno de licencias de DalmatianCount MYR y SmartParking, separados por producto (auth Supabase) |
 | `app/api/licencias/generar/` | API server-side que firma `.lic` (Ed25519) y guarda historial |
 | `supabase/migrations/` | Esquema (sin datos) de la tabla `licencias`, `vendedores` y políticas RLS |
 | `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `portal-licencias`, etc. |
@@ -47,6 +47,8 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 - **Facebook:** la página oficial ya está conectada en `facebook` dentro de `lib/site-config.ts` y se muestra en el pie de página.
 - **App Servicios Técnicos / Play Store:** edita `apps.serviciosTecnicos` en `lib/site-config.ts`, o define `NEXT_PUBLIC_PLAY_STORE_URL` cuando esté publicada.
 - **DalmatianCount MYR / instalador:** ya apunta al Release v0.1.0; cambia `apps.dalmatianCount.urlInstalador` en `lib/site-config.ts` o `NEXT_PUBLIC_DALMATIAN_INSTALLER_URL` para otra versión.
+- **SmartParking / instalador:** apunta al Release v0.5.0 de Software-SmartParking; cambia `apps.smartParking.urlInstalador` o `NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL`.
+- **Pruebas de licencias:** `npm run test:licencia`, `npm run test:licencia-smartparking` (con el repo de SmartParking al lado o en `SMARTPARKING_DIR`) y `npm run test:productos`.
 - **Textos del chatbot:** edita las `reglas` en `components/chat-asistente.tsx`.
 
 ## Seguridad (OWASP)

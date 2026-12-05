@@ -97,6 +97,12 @@ try {
   const lic = createRequire(join(temp, 'x.js'))('./license.js')
 
   const mid = lic.getMachineId()
+  // El Machine ID tiene que seguir igual cuando el programa se vuelve a abrir. Antes se calculaba
+  // con contadores de CPU que cambian cada instante: la licencia activaba y al reabrir ya no valía.
+  const fin = Date.now() + 1500
+  while (Date.now() < fin) Math.sqrt(Math.random())
+  await new Promise((r) => setTimeout(r, 300))
+  assert.equal(lic.getMachineId(), mid, 'el Machine ID de SmartParking debe ser estable en el tiempo')
   const datos = { ...entrada, machineId: mid }
   const tokenPc = firmarLicenciaSmartParking(datos, { privadaPem: privada }).token
   const activa = lic.activate(temp, tokenPc)

@@ -10,7 +10,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:licencia": "node scripts/verificar-firma-licencia.mjs",
-    "test:licencia-smartparking": "node scripts/verificar-licencia-smartparking.mjs"
+    "test:licencia-smartparking": "node scripts/verificar-licencia-smartparking.mjs",
+    "test:productos": "node --experimental-strip-types scripts/verificar-separacion-productos.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -3,11 +3,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { Check, Copy, Download, KeyRound, LogOut, RefreshCw, Search } from 'lucide-react'
-import type { LicenciaFila } from '@/lib/licencias-tipos'
+import {
+  NOMBRE_PRODUCTO_LICENCIA,
+  PRODUCTOS_LICENCIA,
+  errorIdDeOtroProducto,
+  type LicenciaFila,
+  type ProductoLicencia,
+} from '@/lib/licencias-tipos'
 import { crearClienteBrowser } from '@/lib/supabase/browser'
 import { supabaseConfiguradoEnCliente } from '@/lib/supabase/env'
 
-type Producto = 'dalmata' | 'smartparking'
+type Producto = ProductoLicencia
 
 type Formulario = {
   producto: Producto
@@ -45,12 +51,39 @@ function formatearFecha(valor: string): string {
 
 function nombreArchivo(nit: string, producto?: string): string {
   const limpio = nit.replace(/\D/g, '') || 'cliente'
-  return producto === 'smartparking' ? `smartparking-${limpio}.txt` : `dalmata-${limpio}.lic`
+  return producto === 'smartparking' ? `SmartParking-${limpio}.txt` : `DalmatianCount-${limpio}.lic`
 }
 
-const NOMBRE_PRODUCTO: Record<Producto, string> = {
-  dalmata: 'DalmatianCount MYR',
-  smartparking: 'SmartParking',
+const NOMBRE_PRODUCTO = NOMBRE_PRODUCTO_LICENCIA
+
+/** Filas antiguas sin columna producto son de DalmatianCount. */
+function productoDeFila(fila: LicenciaFila): Producto {
+  return fila.producto === 'smartparking' ? 'smartparking' : 'dalmata'
+}
+
+/** Cada software con su color en todo el portal, para no confundir cuál se está emitiendo. */
+const ESTILO: Record<
+  Producto,
+  { boton: string; borde: string; fondo: string; texto: string; insignia: string; detalle: string; tipo: string }
+> = {
+  dalmata: {
+    boton: 'bg-sky-500 text-white hover:bg-sky-400',
+    borde: 'border-sky-400/60',
+    fondo: 'bg-sky-500/10',
+    texto: 'text-sky-200',
+    insignia: 'bg-sky-500/15 text-sky-200 border border-sky-400/40',
+    detalle: 'Contabilidad · archivo .lic · ID de equipo de 32 caracteres',
+    tipo: 'archivo .lic',
+  },
+  smartparking: {
+    boton: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
+    borde: 'border-amber-400/60',
+    fondo: 'bg-amber-500/10',
+    texto: 'text-amber-200',
+    insignia: 'bg-amber-500/15 text-amber-200 border border-amber-400/40',
+    detalle: 'Parqueadero · código de activación · Machine ID de 16 caracteres',
+    tipo: 'código de activación',
+  },
 }
 
 /** Columna "Hasta": actualizaciones (Dalmata) o versión / vencimiento (SmartParking). */
@@ -86,14 +119,21 @@ export function PortalLicencias() {
   const [formulario, setFormulario] = useState<Formulario>(formularioVacio)
   const [generando, setGenerando] = useState(false)
   const [errorGenerar, setErrorGenerar] = useState<string | null>(null)
-  const [licenciaReciente, setLicenciaReciente] = useState<{ contenido: string; nombreArchivo: string } | null>(null)
+  const [licenciaReciente, setLicenciaReciente] = useState<{
+    producto: Producto
+    contenido: string
+    nombreArchivo: string
+  } | null>(null)
   const [copiado, setCopiado] = useState(false)
 
   const [filas, setFilas] = useState<LicenciaFila[]>([])
   const [cargandoTabla, setCargandoTabla] = useState(false)
   const [errorTabla, setErrorTabla] = useState<string | null>(null)
   const [filtro, setFiltro] = useState('')
+  const [filtroProducto, setFiltroProducto] = useState<'todos' | Producto>('todos')
   const esSmartParking = formulario.producto === 'smartparking'
+  const estilo = ESTILO[formulario.producto]
+  const avisoId = formulario.equipo.trim() ? errorIdDeOtroProducto(formulario.producto, formulario.equipo) : null
 
   const aplicarSesion = useCallback((sesion: Session | null) => {
     setUsuario(sesion?.user ?? null)
@@ -208,13 +248,15 @@ export function PortalLicencias() {
       const cuerpo = (await respuesta.json()) as {
         ok: boolean
         error?: string
+        producto?: Producto
         contenido?: string
         nombreArchivo?: string
       }
-      if (!respuesta.ok || !cuerpo.ok || !cuerpo.contenido || !cuerpo.nombreArchivo) {
+      if (!respuesta.ok || !cuerpo.ok || !cuerpo.contenido || !cuerpo.nombreArchivo || !cuerpo.producto) {
         setErrorGenerar(cuerpo.error ?? 'No se pudo generar la licencia.')
       } else {
-        setLicenciaReciente({ contenido: cuerpo.contenido, nombreArchivo: cuerpo.nombreArchivo })
+        // El producto sale de la respuesta del servidor, no del selector: es lo que realmente se firmó.
+        setLicenciaReciente({ producto: cuerpo.producto, contenido: cuerpo.contenido, nombreArchivo: cuerpo.nombreArchivo })
         await cargarHistorial()
       }
     } catch {
@@ -235,10 +277,11 @@ export function PortalLicencias() {
 
   const filtradas = useMemo(() => {
     const q = filtro.trim().toLowerCase()
-    if (!q) return filas
-    return filas.filter((fila) => {
+    const delProducto = filtroProducto === 'todos' ? filas : filas.filter((fila) => productoDeFila(fila) === filtroProducto)
+    if (!q) return delProducto
+    return delProducto.filter((fila) => {
       const bolsa = [
-        fila.producto ?? 'dalmata',
+        NOMBRE_PRODUCTO[productoDeFila(fila)],
         fila.nit,
         fila.razon_social,
         fila.equipo_id,
@@ -250,7 +293,7 @@ export function PortalLicencias() {
         .toLowerCase()
       return bolsa.includes(q)
     })
-  }, [filas, filtro])
+  }, [filas, filtro, filtroProducto])
 
   if (!configurado) {
     return (
@@ -290,7 +333,7 @@ export function PortalLicencias() {
             </div>
           </div>
           <p className="mb-5 text-sm text-texto-suave">
-            Entra con el correo que Aaron te creó en Supabase. Aquí emites el archivo <strong>.lic</strong> para el
+            Entra con el correo que Aaron te creó en Supabase. Aquí eliges el software y emites la licencia para el
             cliente (WhatsApp, correo o USB).
           </p>
           <form onSubmit={iniciarSesion} className="space-y-4">
@@ -346,8 +389,7 @@ export function PortalLicencias() {
           <p className="text-xs font-medium tracking-wide text-sky-300 uppercase">DalmatianCount MYR · SmartParking</p>
           <h1 className="font-heading text-2xl text-white md:text-3xl">Portal de licencias</h1>
           <p className="mt-1 text-sm text-texto-suave">
-            Sesión: {usuario.email}. Genera el archivo <code className="text-sky-200">.lic</code> y guárdalo en el
-            historial.
+            Sesión: {usuario.email}. Elige el software, genera la licencia y queda guardada en el historial.
           </p>
         </div>
         <button
@@ -370,32 +412,42 @@ export function PortalLicencias() {
             : 'Pega los datos del cliente. La licencia es perpetua; la fecha solo limita hasta cuándo puede instalar actualizaciones nuevas.'}
         </p>
 
-        <form onSubmit={generar} className="grid gap-4 rounded-2xl border border-borde bg-tarjeta/60 p-4 md:grid-cols-2 md:p-6">
-          <fieldset className="md:col-span-2">
-            <legend className="mb-1.5 block text-sm text-texto-suave">Producto</legend>
-            <div className="inline-flex rounded-lg border border-borde p-1" role="radiogroup">
-              {(Object.keys(NOMBRE_PRODUCTO) as Producto[]).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="radio"
-                  aria-checked={formulario.producto === p}
-                  onClick={() => {
-                    setFormulario((f) => ({ ...f, producto: p, equipo: '' }))
-                    setLicenciaReciente(null)
-                    setErrorGenerar(null)
-                  }}
-                  className={
-                    formulario.producto === p
-                      ? 'rounded-md bg-sky-500 px-3 py-1.5 text-sm font-semibold text-white'
-                      : 'rounded-md px-3 py-1.5 text-sm text-slate-200 hover:bg-white/5'
-                  }
-                >
-                  {NOMBRE_PRODUCTO[p]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+        <div className="mb-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Software de la licencia">
+          {PRODUCTOS_LICENCIA.map((p) => {
+            const activo = formulario.producto === p
+            return (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                onClick={() => {
+                  // Cambiar de software limpia todo: ningún dato de un cliente pasa al otro producto.
+                  setFormulario({ ...formularioVacio, producto: p })
+                  setLicenciaReciente(null)
+                  setErrorGenerar(null)
+                }}
+                className={`rounded-2xl border-2 p-4 text-left transition ${
+                  activo ? `${ESTILO[p].borde} ${ESTILO[p].fondo}` : 'border-borde bg-tarjeta/40 opacity-70 hover:opacity-100'
+                }`}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className={`font-heading text-base ${activo ? ESTILO[p].texto : 'text-white'}`}>{NOMBRE_PRODUCTO[p]}</span>
+                  {activo && <Check className={`size-5 ${ESTILO[p].texto}`} aria-hidden="true" />}
+                </span>
+                <span className="mt-1 block text-xs text-texto-suave">{ESTILO[p].detalle}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <form
+          onSubmit={generar}
+          className={`grid gap-4 rounded-2xl border-2 ${estilo.borde} ${estilo.fondo} p-4 md:grid-cols-2 md:p-6`}
+        >
+          <p className={`md:col-span-2 text-sm font-semibold ${estilo.texto}`}>
+            Licencia de {NOMBRE_PRODUCTO[formulario.producto]} ({estilo.tipo})
+          </p>
           <label className="block text-sm md:col-span-2">
             <span className="mb-1.5 block text-texto-suave">
               {esSmartParking ? 'Machine ID (opcional)' : 'ID del equipo'}
@@ -407,9 +459,16 @@ export function PortalLicencias() {
               placeholder={
                 esSmartParking ? '16 caracteres, p. ej. 3FA2C19B07D4E8A1' : 'Lo copia el cliente desde la pantalla de licencia'
               }
-              maxLength={esSmartParking ? 16 : 128}
+              // Sin recortar a 16: un ID de 32 de DalmatianCount recortado pasaría por Machine ID válido.
+              maxLength={128}
+              aria-invalid={avisoId ? true : undefined}
               className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 font-mono text-sm text-texto outline-none ring-sky-500/40 focus:ring-2"
             />
+            {avisoId && (
+              <span className="mt-1.5 block rounded-md border border-red-400/30 bg-red-500/10 px-2 py-1.5 text-xs text-red-200" role="alert">
+                {avisoId}
+              </span>
+            )}
           </label>
           <label className="block text-sm">
             <span className="mb-1.5 block text-texto-suave">NIT</span>
@@ -493,10 +552,10 @@ export function PortalLicencias() {
           <div className="flex items-end">
             <button
               type="submit"
-              disabled={generando}
-              className="w-full rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-400 disabled:opacity-60"
+              disabled={generando || Boolean(avisoId)}
+              className={`w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:opacity-60 ${estilo.boton}`}
             >
-              {generando ? 'Generando…' : 'Generar licencia'}
+              {generando ? 'Generando…' : `Generar licencia de ${NOMBRE_PRODUCTO[formulario.producto]}`}
             </button>
           </div>
         </form>
@@ -508,11 +567,11 @@ export function PortalLicencias() {
         )}
 
         {licenciaReciente && (
-          <div className="mt-5 rounded-2xl border border-sky-400/30 bg-sky-500/10 p-4 md:p-5">
-            <p className="mb-2 text-sm font-medium text-sky-100">
-              {esSmartParking
-                ? 'Licencia SmartParking lista: el cliente la pega en “Activar licencia”'
-                : 'Licencia lista — envíasela al cliente'}
+          <div className={`mt-5 rounded-2xl border-2 p-4 md:p-5 ${ESTILO[licenciaReciente.producto].borde} ${ESTILO[licenciaReciente.producto].fondo}`}>
+            <p className={`mb-2 text-sm font-semibold ${ESTILO[licenciaReciente.producto].texto}`}>
+              {licenciaReciente.producto === 'smartparking'
+                ? 'Licencia de SmartParking lista: el cliente pega este código en “Activar licencia” de SmartParking.'
+                : 'Licencia de DalmatianCount MYR lista: el cliente carga este archivo .lic en la pantalla de activación.'}
             </p>
             <textarea
               readOnly
@@ -532,7 +591,7 @@ export function PortalLicencias() {
               <button
                 type="button"
                 onClick={() => descargarTexto(licenciaReciente.nombreArchivo, licenciaReciente.contenido)}
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-400"
+                className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${ESTILO[licenciaReciente.producto].boton}`}
               >
                 <Download className="size-4" aria-hidden="true" />
                 Descargar {licenciaReciente.nombreArchivo}
@@ -548,7 +607,29 @@ export function PortalLicencias() {
             <h2 id="titulo-historial" className="font-heading text-lg text-white">
               Licencias emitidas
             </h2>
-            <p className="text-sm text-texto-suave">Tabla tipo hoja de cálculo. Filtra por NIT, razón, equipo o estado.</p>
+            <p className="text-sm text-texto-suave">Filtra por software, NIT, razón, equipo o estado.</p>
+            <div className="mt-2 inline-flex rounded-lg border border-borde p-1" role="tablist" aria-label="Filtrar por software">
+              {(['todos', ...PRODUCTOS_LICENCIA] as const).map((opcion) => {
+                const total = opcion === 'todos' ? filas.length : filas.filter((fila) => productoDeFila(fila) === opcion).length
+                const activo = filtroProducto === opcion
+                return (
+                  <button
+                    key={opcion}
+                    type="button"
+                    role="tab"
+                    aria-selected={activo}
+                    onClick={() => setFiltroProducto(opcion)}
+                    className={
+                      activo
+                        ? `rounded-md px-3 py-1 text-xs font-semibold ${opcion === 'todos' ? 'bg-white/15 text-white' : ESTILO[opcion].boton}`
+                        : 'rounded-md px-3 py-1 text-xs text-slate-200 hover:bg-white/5'
+                    }
+                  >
+                    {opcion === 'todos' ? 'Todas' : NOMBRE_PRODUCTO[opcion]} ({total})
+                  </button>
+                )
+              })}
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <label className="relative min-w-[12rem] flex-1">
@@ -606,7 +687,9 @@ export function PortalLicencias() {
                       {formatearFecha(fila.creado_en)}
                     </td>
                     <td className="border-b border-borde/70 px-3 py-2 whitespace-nowrap">
-                      {fila.producto === 'smartparking' ? 'SmartParking' : 'Dalmata'}
+                      <span className={`rounded-md px-2 py-0.5 text-xs ${ESTILO[productoDeFila(fila)].insignia}`}>
+                        {NOMBRE_PRODUCTO[productoDeFila(fila)]}
+                      </span>
                     </td>
                     <td className="border-b border-borde/70 px-3 py-2 font-mono text-xs">{fila.nit}</td>
                     <td className="border-b border-borde/70 px-3 py-2">{fila.razon_social}</td>

@@ -43,14 +43,14 @@ export const siteConfig = {
     },
     /**
      * SmartParking — parqueadero de escritorio (Electron).
-     * Sin release pública en Software-SmartParking al publicar esta ficha:
-     * deja urlInstalador vacío y usa NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL
-     * cuando haya un .exe (p. ej. MR_SMARTPARKING_Setup_x.y.z.exe).
+     * urlInstalador: Release v0.5.0 de Software-SmartParking; override con
+     * NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL.
      */
     smartParking: {
       nombre: 'SmartParking',
       tipo: 'Software de escritorio',
-      urlInstalador: '',
+      urlInstalador:
+        'https://github.com/1233-ASMG/Software-SmartParking/releases/download/v0.5.0/MR_SMARTPARKING_Setup_0.5.0.exe',
     },
   },
 } as const
