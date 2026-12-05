@@ -23,16 +23,19 @@ Interfaz interna para emitir archivos `.lic` de **DalmatianCount MYR** (mismo fo
 
 3. `SUPABASE_URL` = misma URL (opcional si ya está la NEXT_PUBLIC_)
 4. `SUPABASE_ANON_KEY` = misma anon/publishable (opcional si ya está la NEXT_PUBLIC_)
-5. `SUPABASE_SERVICE_ROLE_KEY` = service role del proyecto (reservada; no hace falta en el flujo MVP actual, pero déjala lista para soporte)
-6. `DALMATA_LICENCIA_PRIVADA` = contenido PEM de la llave **privada** Ed25519 (la misma que usas con `emitir-licencia.mjs`). En Vercel puedes pegar el PEM multilínea o una sola línea con `\n`.
+5. `SUPABASE_SERVICE_ROLE_KEY`: **no la configures**. El flujo actual no la usa y, si se filtra, salta todas las políticas RLS (principio de mínimo privilegio).
+6. `LICENCIAS_EMAILS_PERMITIDOS` = correos de los vendedores separados por coma. **Obligatoria**: sin ella el portal no emite licencias.
+7. `DALMATA_LICENCIA_PRIVADA` = contenido PEM de la llave **privada** Ed25519 (la misma que usas con `emitir-licencia.mjs`). En Vercel puedes pegar el PEM multilínea o una sola línea con `\n`.
 
 No subas el PEM ni el service role al repo. `.gitignore` ya ignora `*.pem` y `.env*.local`.
 
 ## Aplicar la base de datos
 
 1. Supabase → SQL Editor → pegar `supabase/migrations/20261202_licencias.sql` → Run.
-2. Authentication → Users → Invite / Create user(s) para vendedores.
-3. Desactiva el registro público si el portal es solo interno (Authentication → Providers / settings).
+2. Pegar también `supabase/migrations/20261204_licencias_vendedores.sql` → Run. Restringe la tabla a la lista `public.vendedores` (antes cualquier usuario autenticado podía leer todas las licencias).
+3. Authentication → Users → Invite / Create user(s) para vendedores, y agrega cada uno a `public.vendedores`:
+   `insert into public.vendedores (user_id) values ('<uuid del usuario>');`
+4. **Obligatorio**: desactiva el registro público (Authentication → Providers → Email → *Allow new users to sign up* en off).
 
 ## Uso vendedor (3 pasos)
 

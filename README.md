@@ -11,7 +11,8 @@ Página comercial de **URVICOD**: páginas web, software a la medida y chatbots 
 - [Next.js 16](https://nextjs.org) + React 19 + TypeScript (modo estricto)
 - Tailwind CSS v4
 - Lucide (iconos)
-- Sin backend en Fase 1: cotizador y chat funcionan 100% en el navegador (**costo $0**)
+- Sitio público sin backend: cotizador y chat funcionan 100% en el navegador (**costo $0**)
+- Portal interno `/licencias`: API de Next + Supabase (Auth y tabla `licencias`)
 
 ## Cómo ejecutar
 
@@ -31,7 +32,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 | `app/(sitio)/` | Sitio público: inicio, `proyectos/`, `cotizar/`, `privacidad/`, `qr/` (+ layout con encabezado/pie/chat) |
 | `app/(portal)/licencias/` | Portal interno de licencias DalmatianCount MYR (auth Supabase) |
 | `app/api/licencias/generar/` | API server-side que firma `.lic` (Ed25519) y guarda historial |
-| `supabase/migrations/` | SQL de tabla `licencias` + RLS |
+| `supabase/migrations/` | Esquema (sin datos) de la tabla `licencias`, `vendedores` y políticas RLS |
 | `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `portal-licencias`, etc. |
 | `lib/site-config.ts` | **Único lugar** para editar contacto, WhatsApp, correo, ciudades y redes |
 | `lib/catalogo.ts` | **Único lugar** para editar precios públicos (COP) y paquetes |
@@ -55,6 +56,8 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 - TypeScript estricto, sin `ignoreBuildErrors` (no se ocultan errores).
 - Datos del cotizador validados y limitados; consentimiento Ley 1581 de 2012.
 - No se guardan mensajes del chat ni datos en servidores propios.
+- Portal `/licencias`: solo correos de `LICENCIAS_EMAILS_PERMITIDOS` emiten; la API valida el `Origin` y no devuelve detalles internos; RLS limita la tabla a `public.vendedores`.
+- Dependencias: `npm audit` en 0 (Next.js 16.5.0 corrige RCE críticas de 16.4.x).
 
 ## Privacidad
 
@@ -64,8 +67,8 @@ El cotizador envía el resumen por WhatsApp/correo del propio cliente y el asist
 
 1. Repo: `1233-ASMG/urvicod-web`.
 2. Framework: Next.js (autodetectado).
-3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY`, `DALMATA_LICENCIA_PRIVADA`).
-4. Aplica `supabase/migrations/20261202_licencias.sql` en el SQL Editor de Supabase y crea usuarios vendedor en Auth.
+3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `LICENCIAS_EMAILS_PERMITIDOS`, `DALMATA_LICENCIA_PRIVADA`). La service role **no** hace falta.
+4. Aplica en orden las migraciones de `supabase/migrations/` en el SQL Editor de Supabase, crea los vendedores en Auth, agrégalos a `public.vendedores` y desactiva el registro público.
 5. Deploy. Sitio: `*.vercel.app` (o dominio propio). Portal: `/licencias`.
 
 ## Versionamiento
