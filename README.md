@@ -46,7 +46,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 - **WhatsApp/correo/ciudades:** edita `lib/site-config.ts`.
 - **Facebook:** la página oficial ya está conectada en `facebook` dentro de `lib/site-config.ts` y se muestra en el pie de página.
 - **App Servicios Técnicos / Play Store:** edita `apps.serviciosTecnicos` en `lib/site-config.ts`, o define `NEXT_PUBLIC_PLAY_STORE_URL` cuando esté publicada.
-- **DalmatianCount MYR / instalador:** apunta al Release `dalmatiancount-v0.1.2` del repositorio público [Instaladores](https://github.com/1233-ASMG/Instaladores) (el código de Dalmata-ERP es privado, por eso no se descarga desde ahí); cambia `apps.dalmatianCount.urlInstalador` en `lib/site-config.ts` o `NEXT_PUBLIC_DALMATIAN_INSTALLER_URL` para otra versión.
+- **DalmatianCount MYR / instalador:** apunta al enlace fijo `dalmatiancount-latest/DalmatianCount.MYR.Setup.exe` del repositorio público [Instaladores](https://github.com/1233-ASMG/Instaladores) (el código de Dalmata-ERP es privado, por eso no se descarga desde ahí). El workflow `instalador` de Dalmata-ERP reemplaza ese archivo en cada publicación, así que la web siempre baja la última versión. `NEXT_PUBLIC_DALMATIAN_INSTALLER_URL` lo cambia si hace falta.
 - **SmartParking / instalador:** apunta al Release `smartparking-v0.5.2` del repositorio público Instaladores; cambia `apps.smartParking.urlInstalador` o `NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL`.
 - **Pruebas de licencias:** `npm run test:licencia`, `npm run test:licencia-smartparking` (con el repo de SmartParking al lado o en `SMARTPARKING_DIR`) y `npm run test:productos`.
 - **Textos del chatbot:** edita las `reglas` en `components/chat-asistente.tsx`.

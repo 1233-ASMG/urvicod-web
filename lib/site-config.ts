@@ -32,14 +32,15 @@ export const siteConfig = {
     },
     /**
      * DalmatianCount MYR — contabilidad de escritorio (Electron).
-     * urlInstalador: Release dalmatiancount-v0.1.2 del repo público Instaladores; override con
-     * NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
+     * urlInstalador: enlace fijo del repo público Instaladores. El workflow `instalador`
+     * de Dalmata-ERP reemplaza ese .exe en cada publicación, así que siempre baja la
+     * última versión sin cambiar la web. Override con NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
      */
     dalmatianCount: {
       nombre: 'DalmatianCount MYR',
       tipo: 'Software de escritorio',
       urlInstalador:
-        'https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-v0.1.2/DalmatianCount.MYR.Setup.0.1.2.exe',
+        'https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-latest/DalmatianCount.MYR.Setup.exe',
     },
     /**
      * SmartParking — parqueadero de escritorio (Electron).
