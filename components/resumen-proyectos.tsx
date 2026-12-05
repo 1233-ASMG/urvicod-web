@@ -26,8 +26,8 @@ const resumen = [
   },
   {
     icono: Car,
-    nombre: 'MR SmartParking',
-    texto: 'Sistema de parqueadero para entradas, salidas y tarifas sin papel.',
+    nombre: siteConfig.apps.smartParking.nombre,
+    texto: 'Sistema de parqueadero de escritorio para entradas, salidas y tarifas sin papel.',
   },
 ]
 

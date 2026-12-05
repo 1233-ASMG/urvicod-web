@@ -41,6 +41,17 @@ export const siteConfig = {
       urlInstalador:
         'https://github.com/1233-ASMG/Dalmata-ERP/releases/download/v0.1.0/DalmatianCount.MYR.Setup.0.1.0.exe',
     },
+    /**
+     * SmartParking — parqueadero de escritorio (Electron).
+     * Sin release pública en Software-SmartParking al publicar esta ficha:
+     * deja urlInstalador vacío y usa NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL
+     * cuando haya un .exe (p. ej. MR_SMARTPARKING_Setup_x.y.z.exe).
+     */
+    smartParking: {
+      nombre: 'SmartParking',
+      tipo: 'Software de escritorio',
+      urlInstalador: '',
+    },
   },
 } as const
 
@@ -57,6 +68,17 @@ export function urlInstaladorDalmatianCount(): string {
   const desdeEnv = process.env.NEXT_PUBLIC_DALMATIAN_INSTALLER_URL?.trim()
   if (desdeEnv) return desdeEnv
   return siteConfig.apps.dalmatianCount.urlInstalador
+}
+
+/**
+ * URL del instalador de SmartParking.
+ * env NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL tiene prioridad sobre site-config.
+ * Vacío = botón “próximamente” en /proyectos.
+ */
+export function urlInstaladorSmartParking(): string {
+  const desdeEnv = process.env.NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL?.trim()
+  if (desdeEnv) return desdeEnv
+  return siteConfig.apps.smartParking.urlInstalador
 }
 
 /**

@@ -2,7 +2,12 @@ import { ArrowUpRight, Calculator, Car, Download, ExternalLink, Smartphone, Wren
 import { Reveal } from '@/components/reveal'
 import { SeccionEncabezado } from '@/components/seccion-encabezado'
 import { SolicitudLicenciaWhatsApp } from '@/components/solicitud-licencia-whatsapp'
-import { siteConfig, urlInstaladorDalmatianCount, urlPlayStoreServiciosTecnicos } from '@/lib/site-config'
+import {
+  siteConfig,
+  urlInstaladorDalmatianCount,
+  urlInstaladorSmartParking,
+  urlPlayStoreServiciosTecnicos,
+} from '@/lib/site-config'
 
 /**
  * Proyectos reales del portafolio de Aaron (fundador de URVICOD).
@@ -17,23 +22,18 @@ const proyectos = [
       'Presencia web y gestión para un servicio técnico: presentación de servicios, contacto directo con clientes y organización del trabajo diario.',
     tecnologias: ['Next.js', 'React', 'TypeScript'],
   },
-  {
-    icono: Car,
-    nombre: 'MR SmartParking',
-    tipo: 'Software a la medida',
-    descripcion:
-      'Sistema de parqueadero para controlar entradas y salidas de vehículos, tarifas y operación diaria de forma ordenada y sin papel.',
-    tecnologias: ['Java', 'Spring Boot', 'PostgreSQL'],
-  },
 ]
 
 const appServicios = siteConfig.apps.serviciosTecnicos
 const appDalmatian = siteConfig.apps.dalmatianCount
+const appSmartParking = siteConfig.apps.smartParking
 
 export function Proyectos() {
   const urlPlayStore = urlPlayStoreServiciosTecnicos()
   const urlInstalador = urlInstaladorDalmatianCount()
   const instaladorDisponible = urlInstalador.length > 0
+  const urlInstaladorParking = urlInstaladorSmartParking()
+  const instaladorParkingDisponible = urlInstaladorParking.length > 0
 
   return (
     <section id="proyectos" className="scroll-mt-20 border-y border-white/10 bg-white/[0.02] py-20 md:py-28">
@@ -145,13 +145,69 @@ export function Proyectos() {
               </div>
 
               <div className="border-t border-white/10 pt-5">
-                <SolicitudLicenciaWhatsApp />
+                <SolicitudLicenciaWhatsApp producto="dalmata" />
+              </div>
+            </article>
+          </Reveal>
+
+          {/* SmartParking: parqueadero de escritorio + instalador + solicitud de licencia */}
+          <Reveal delay={150}>
+            <article className="flex flex-col gap-6 rounded-2xl border border-sky-400/30 bg-[oklch(0.2_0.045_262)] p-6 md:p-8">
+              <div className="flex flex-col gap-6 md:flex-row md:items-center md:gap-10">
+                <div className="flex flex-1 flex-col gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-sky-400/10 text-sky-400">
+                      <Car className="size-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-lg font-semibold">{appSmartParking.nombre}</h3>
+                      <p className="text-xs tracking-wide text-sky-300 uppercase">{appSmartParking.tipo}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm leading-relaxed text-slate-300">
+                    Sistema de parqueadero de escritorio para controlar entradas y salidas de vehículos, tarifas y
+                    operación diaria de forma ordenada y sin papel.
+                  </p>
+                  <ul className="flex flex-wrap gap-2" aria-label="Tecnologías usadas">
+                    {['Electron', 'Escritorio', 'Windows'].map((tec) => (
+                      <li key={tec} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300">
+                        {tec}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
+                  {instaladorParkingDisponible ? (
+                    <a
+                      href={urlInstaladorParking}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
+                    >
+                      Descargar instalador
+                      <Download className="size-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-dashed border-white/25 px-5 py-2.5 text-sm font-semibold text-slate-400"
+                      title="Cuando haya instalador, define NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL o apps.smartParking.urlInstalador"
+                    >
+                      Descargar instalador (próximamente)
+                      <Download className="size-4" aria-hidden="true" />
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t border-white/10 pt-5">
+                <SolicitudLicenciaWhatsApp producto="smartparking" />
               </div>
             </article>
           </Reveal>
         </div>
 
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <div className="mt-5 grid gap-5 md:max-w-xl">
           {proyectos.map((proyecto, i) => (
             <Reveal key={proyecto.nombre} delay={i * 120}>
               <article className="flex h-full flex-col gap-4 rounded-2xl border border-white/10 bg-[oklch(0.2_0.045_262)] p-6 md:p-8">
