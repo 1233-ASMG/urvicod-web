@@ -6,7 +6,10 @@
  * valida el escritorio en `software-smartparking/src/services/license.js`:
  *   - sid === 3 (SOFTWARE_ID del parqueadero)
  *   - major_max >= versión mayor instalada
- *   - machine_id opcional: si viene, debe coincidir con el "Machine ID" del PC
+ *   - machine_id obligatorio: debe coincidir con el "Machine ID" del PC. Una
+ *     licencia sin equipo serviría en cualquier PC, así que el portal no la emite.
+ *     En red (HOST/CLIENT) solo el PC servidor activa la licencia: se emite con
+ *     el Machine ID de ese PC.
  *   - exp opcional: si viene, la licencia deja de valer en esa fecha
  *
  * La llave privada RSA solo se lee en el servidor (SMARTPARKING_LICENCIA_PRIVADA).
@@ -20,7 +23,7 @@ export const SMARTPARKING_SOFTWARE_ID = 3
 export const SMARTPARKING_ISSUER = 'mrsmartservice'
 
 export type EntradaLicenciaSmartParking = {
-  /** Machine ID del PC (16 caracteres hex). Vacío = licencia sin atar a un equipo. */
+  /** Machine ID del PC (16 caracteres hex). Obligatorio. En red, el del PC servidor. */
   machineId: string
   nit: string
   razonSocial: string
@@ -39,7 +42,7 @@ export type PayloadSmartParking = {
   major_max: number
   max_sites: number
   max_devices: number
-  machine_id?: string
+  machine_id: string
   email: string | null
   nit: string
   company: string
@@ -63,7 +66,10 @@ export function parsearEntradaSmartParking(cuerpo: unknown): EntradaLicenciaSmar
   const equipos = Number(raw.equipos ?? raw.usuarios ?? 1)
   const venceEl = String(raw.venceEl ?? '').trim()
 
-  if (machineId && !MACHINE_ID.test(machineId)) {
+  if (!machineId) {
+    throw new Error('Pega el Machine ID que muestra SmartParking. En red, el del PC servidor.')
+  }
+  if (!MACHINE_ID.test(machineId)) {
     throw new Error('El Machine ID debe tener 16 caracteres (0-9 y A-F), tal como lo muestra SmartParking')
   }
   if (!nit.replace(/\D/g, '')) throw new Error('Escribe el NIT de la empresa')
@@ -107,12 +113,16 @@ export function construirPayloadSmartParking(
   id: string = randomUUID(),
   ahora: number = Date.now(),
 ): PayloadSmartParking {
+  if (!MACHINE_ID.test(datos.machineId)) {
+    throw new Error('La licencia de SmartParking necesita un Machine ID válido')
+  }
   const payload: PayloadSmartParking = {
     sid: SMARTPARKING_SOFTWARE_ID,
     type: datos.venceEl ? 'subscription' : 'perpetual',
     major_max: datos.versionMax,
     max_sites: 1,
     max_devices: datos.equipos,
+    machine_id: datos.machineId,
     email: datos.email || null,
     nit: datos.nit.replace(/\D/g, ''),
     company: datos.razonSocial,
@@ -120,7 +130,6 @@ export function construirPayloadSmartParking(
     iss: SMARTPARKING_ISSUER,
     iat: Math.floor(ahora / 1000),
   }
-  if (datos.machineId) payload.machine_id = datos.machineId
   // Fin del día en hora de Colombia.
   if (datos.venceEl) payload.exp = Math.floor(Date.parse(`${datos.venceEl}T23:59:59-05:00`) / 1000)
   return payload

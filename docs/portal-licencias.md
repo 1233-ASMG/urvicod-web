@@ -5,7 +5,7 @@ Interfaz interna para emitir licencias de dos programas distintos. Cada uno tien
 | Software | Color | Licencia | ID que envía el cliente | Llave en Vercel |
 |---|---|---|---|---|
 | **DalmatianCount MYR** | azul | archivo `.lic` (Ed25519, igual que `tools/emitir-licencia.mjs` de Dalmata-ERP) | ID de equipo: **32** caracteres | `DALMATA_LICENCIA_PRIVADA` |
-| **SmartParking** | ámbar | código de activación (JWT RS256, issuer `mrsmartservice`, `sid` 3) | Machine ID: **16** caracteres (opcional) | `SMARTPARKING_LICENCIA_PRIVADA` |
+| **SmartParking** | ámbar | código de activación (JWT RS256, issuer `mrsmartservice`, `sid` 3) | Machine ID: **16** caracteres (obligatorio; en red, el del PC servidor) | `SMARTPARKING_LICENCIA_PRIVADA` |
 
 El portal no deja mezclarlos: la API exige el producto (no hay valor por defecto) y rechaza un ID con el formato del otro programa. `npm run test:productos` lo verifica.
 
