@@ -1,20 +1,31 @@
+import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { firmarLicencia, parsearEntradaLicencia } from '@/lib/licencia-firma'
+import { firmarLicenciaSmartParking, parsearEntradaSmartParking } from '@/lib/licencia-smartparking'
 import { crearClienteServer } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
 
+type Producto = 'dalmata' | 'smartparking'
+
+const COLUMNAS =
+  'id, producto, nit, razon_social, equipo_id, cupo_usuarios, actualizaciones_hasta, version_max, vence_el, estado, creado_en'
+
 type CuerpoOk = {
   ok: true
+  producto: Producto
   contenido: string
   nombreArchivo: string
   licencia: {
     id: string
+    producto: Producto
     nit: string
     razon_social: string
-    equipo_id: string
+    equipo_id: string | null
     cupo_usuarios: number
-    actualizaciones_hasta: string
+    actualizaciones_hasta: string | null
+    version_max: number | null
+    vence_el: string | null
     estado: string
     creado_en: string
   }
@@ -22,9 +33,44 @@ type CuerpoOk = {
 
 type CuerpoError = { ok: false; error: string }
 
-/** Genera y guarda una licencia firmada Ed25519 (mismo formato que emitir-licencia.mjs). */
+/**
+ * Correos autorizados a emitir licencias (LICENCIAS_EMAILS_PERMITIDOS, separados por coma).
+ * Estar autenticado en Supabase NO basta: si el registro público está activo, cualquiera
+ * puede crear una cuenta. Sin la variable, el portal no emite licencias.
+ */
+function emailPermitido(email: string | undefined): boolean {
+  const lista = String(process.env.LICENCIAS_EMAILS_PERMITIDOS ?? '')
+    .split(/[,;\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+  return !!email && lista.includes(email.toLowerCase())
+}
+
+/** Solo peticiones desde el propio sitio (defensa extra contra CSRF). */
+function origenValido(request: Request): boolean {
+  const origen = request.headers.get('origin')
+  if (!origen) return false
+  try {
+    return new URL(origen).host === new URL(request.url).host
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Genera y guarda una licencia firmada.
+ * - producto 'dalmata' (por defecto): `.lic` Ed25519, mismo formato que emitir-licencia.mjs.
+ * - producto 'smartparking': JWT RS256 que valida software-smartparking (sid 3).
+ */
 export async function POST(request: Request) {
   try {
+    if (!origenValido(request)) {
+      return NextResponse.json<CuerpoError>({ ok: false, error: 'Origen no permitido.' }, { status: 403 })
+    }
+    if (!(request.headers.get('content-type') ?? '').includes('application/json')) {
+      return NextResponse.json<CuerpoError>({ ok: false, error: 'Formato no permitido.' }, { status: 415 })
+    }
+
     const supabase = await crearClienteServer()
     const {
       data: { user },
@@ -35,11 +81,25 @@ export async function POST(request: Request) {
       return NextResponse.json<CuerpoError>({ ok: false, error: 'Debes iniciar sesión para generar licencias.' }, { status: 401 })
     }
 
+    if (!emailPermitido(user.email)) {
+      return NextResponse.json<CuerpoError>(
+        { ok: false, error: 'Tu cuenta no está autorizada para emitir licencias.' },
+        { status: 403 },
+      )
+    }
+
     let json: unknown
     try {
       json = await request.json()
     } catch {
       return NextResponse.json<CuerpoError>({ ok: false, error: 'El formulario llegó vacío o mal formado.' }, { status: 400 })
+    }
+
+    const producto: Producto =
+      (json as { producto?: unknown } | null)?.producto === 'smartparking' ? 'smartparking' : 'dalmata'
+
+    if (producto === 'smartparking') {
+      return await generarSmartParking(supabase, user.id, json)
     }
 
     let entrada
@@ -65,6 +125,7 @@ export async function POST(request: Request) {
     const { data, error } = await supabase
       .from('licencias')
       .insert({
+        producto: 'dalmata',
         nit,
         razon_social: entrada.razonSocial.trim(),
         equipo_id: entrada.equipo.trim(),
@@ -74,43 +135,90 @@ export async function POST(request: Request) {
         estado: 'activa',
         creado_por: user.id,
       })
-      .select(
-        'id, nit, razon_social, equipo_id, cupo_usuarios, actualizaciones_hasta, estado, creado_en',
-      )
+      .select(COLUMNAS)
       .single()
 
-    if (error || !data) {
-      console.error('[licencias/generar] insert', error)
-      return NextResponse.json<CuerpoError>(
-        {
-          ok: false,
-          error:
-            'La licencia se firmó pero no se guardó en el historial. ¿Aplicaste la migración SQL y las políticas RLS?',
-        },
-        { status: 500 },
-      )
-    }
+    if (error || !data) return errorGuardado(error)
 
-    const slug = nit || 'cliente'
-    const respuesta: CuerpoOk = {
+    return NextResponse.json<CuerpoOk>({
       ok: true,
+      producto: 'dalmata',
       contenido: `${contenido}\n`,
-      nombreArchivo: `dalmata-${slug}.lic`,
-      licencia: {
-        id: data.id,
-        nit: data.nit,
-        razon_social: data.razon_social,
-        equipo_id: data.equipo_id,
-        cupo_usuarios: data.cupo_usuarios,
-        actualizaciones_hasta: data.actualizaciones_hasta,
-        estado: data.estado,
-        creado_en: data.creado_en,
-      },
-    }
-    return NextResponse.json(respuesta)
+      nombreArchivo: `dalmata-${nit || 'cliente'}.lic`,
+      licencia: data as CuerpoOk['licencia'],
+    })
   } catch (err) {
+    // El detalle queda en el log del servidor; al navegador solo un mensaje genérico.
     console.error('[licencias/generar]', err)
-    const mensaje = err instanceof Error ? err.message : 'Error inesperado'
-    return NextResponse.json<CuerpoError>({ ok: false, error: mensaje }, { status: 500 })
+    return NextResponse.json<CuerpoError>({ ok: false, error: 'Error inesperado. Intenta de nuevo.' }, { status: 500 })
   }
+}
+
+type ClienteSupabase = Awaited<ReturnType<typeof crearClienteServer>>
+
+function errorGuardado(error: unknown) {
+  console.error('[licencias/generar] insert', error)
+  return NextResponse.json<CuerpoError>(
+    {
+      ok: false,
+      error:
+        'La licencia se firmó pero no se guardó en el historial. ¿Aplicaste las migraciones SQL (incluida 20261205_licencias_smartparking.sql) y las políticas RLS?',
+    },
+    { status: 500 },
+  )
+}
+
+/** Licencia SmartParking: JWT RS256 con el mismo formato que el backend de MR SmartService. */
+async function generarSmartParking(supabase: ClienteSupabase, userId: string, json: unknown) {
+  let entrada
+  try {
+    entrada = parsearEntradaSmartParking(json)
+  } catch (err) {
+    const mensaje = err instanceof Error ? err.message : 'Datos inválidos'
+    return NextResponse.json<CuerpoError>({ ok: false, error: mensaje }, { status: 400 })
+  }
+
+  // El id de la fila viaja dentro del token (claim `lic`) para poder rastrearla.
+  const id = randomUUID()
+  let token: string
+  try {
+    token = firmarLicenciaSmartParking(entrada, { id }).token
+  } catch (err) {
+    console.error('[licencias/generar] firma smartparking', err)
+    return NextResponse.json<CuerpoError>(
+      { ok: false, error: 'No se pudo firmar la licencia. Revisa SMARTPARKING_LICENCIA_PRIVADA en el servidor.' },
+      { status: 500 },
+    )
+  }
+
+  const nit = entrada.nit.replace(/\D/g, '')
+  const { data, error } = await supabase
+    .from('licencias')
+    .insert({
+      id,
+      producto: 'smartparking',
+      nit,
+      razon_social: entrada.razonSocial,
+      equipo_id: entrada.machineId || null,
+      cupo_usuarios: entrada.equipos,
+      actualizaciones_hasta: null,
+      version_max: entrada.versionMax,
+      vence_el: entrada.venceEl || null,
+      email_cliente: entrada.email || null,
+      contenido_lic: token,
+      estado: 'activa',
+      creado_por: userId,
+    })
+    .select(COLUMNAS)
+    .single()
+
+  if (error || !data) return errorGuardado(error)
+
+  return NextResponse.json<CuerpoOk>({
+    ok: true,
+    producto: 'smartparking',
+    contenido: token,
+    nombreArchivo: `smartparking-${nit || 'cliente'}.txt`,
+    licencia: data as CuerpoOk['licencia'],
+  })
 }

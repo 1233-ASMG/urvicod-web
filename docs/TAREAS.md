@@ -1,6 +1,6 @@
 # Tareas y recomendaciones URVICOD
 
-Documento vivo de pendientes. Última actualización: octubre de 2026.
+Documento vivo de pendientes. Última actualización: diciembre de 2026.
 La web está en producción: https://urvicod-web.vercel.app
 
 ## Prioridad alta (gratis, traen clientes)
@@ -21,9 +21,9 @@ La web está en producción: https://urvicod-web.vercel.app
 
 ## Portal de licencias
 
-- [x] Ruta `/licencias` + API de firma + migración SQL (marzo 2026 / PR portal).
-- [ ] Aaron: pegar env en Vercel y correr `supabase/migrations/20261202_licencias.sql`.
-- [ ] Aaron: crear usuarios vendedor en Supabase Auth (sin registro público).
+- [x] Ruta `/licencias` + API de firma + migración SQL (diciembre 2026, PR #2).
+- [ ] Aaron: pegar env en Vercel (incluida `LICENCIAS_EMAILS_PERMITIDOS`) y correr las dos migraciones de `supabase/migrations/`.
+- [ ] Aaron: crear usuarios vendedor en Supabase Auth, agregarlos a `public.vendedores` y desactivar el registro público.
 
 ## Prioridad baja (mejoras futuras)
 

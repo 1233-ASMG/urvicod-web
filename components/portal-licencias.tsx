@@ -7,7 +7,13 @@ import type { LicenciaFila } from '@/lib/licencias-tipos'
 import { crearClienteBrowser } from '@/lib/supabase/browser'
 import { supabaseConfiguradoEnCliente } from '@/lib/supabase/env'
 
+type Producto = 'dalmata' | 'smartparking'
+
 type Formulario = {
+  producto: Producto
+  email: string
+  versionMax: string
+  venceEl: string
   equipo: string
   nit: string
   razonSocial: string
@@ -16,6 +22,10 @@ type Formulario = {
 }
 
 const formularioVacio: Formulario = {
+  producto: 'dalmata',
+  email: '',
+  versionMax: '1',
+  venceEl: '',
   equipo: '',
   nit: '',
   razonSocial: '',
@@ -33,9 +43,23 @@ function formatearFecha(valor: string): string {
   }).format(fecha)
 }
 
-function nombreArchivo(nit: string): string {
+function nombreArchivo(nit: string, producto?: string): string {
   const limpio = nit.replace(/\D/g, '') || 'cliente'
-  return `dalmata-${limpio}.lic`
+  return producto === 'smartparking' ? `smartparking-${limpio}.txt` : `dalmata-${limpio}.lic`
+}
+
+const NOMBRE_PRODUCTO: Record<Producto, string> = {
+  dalmata: 'DalmatianCount MYR',
+  smartparking: 'SmartParking',
+}
+
+/** Columna "Hasta": actualizaciones (Dalmata) o versión / vencimiento (SmartParking). */
+function textoHasta(fila: LicenciaFila): string {
+  if (fila.producto === 'smartparking') {
+    const version = `v${fila.version_max ?? 1}.x`
+    return fila.vence_el ? `${version} · vence ${fila.vence_el}` : `${version} · perpetua`
+  }
+  return fila.actualizaciones_hasta ?? ''
 }
 
 function descargarTexto(nombre: string, contenido: string) {
@@ -69,6 +93,7 @@ export function PortalLicencias() {
   const [cargandoTabla, setCargandoTabla] = useState(false)
   const [errorTabla, setErrorTabla] = useState<string | null>(null)
   const [filtro, setFiltro] = useState('')
+  const esSmartParking = formulario.producto === 'smartparking'
 
   const aplicarSesion = useCallback((sesion: Session | null) => {
     setUsuario(sesion?.user ?? null)
@@ -102,7 +127,7 @@ export function PortalLicencias() {
     const { data, error } = await supabase
       .from('licencias')
       .select(
-        'id, creado_en, nit, razon_social, equipo_id, cupo_usuarios, actualizaciones_hasta, contenido_lic, estado',
+        'id, creado_en, producto, nit, razon_social, equipo_id, cupo_usuarios, actualizaciones_hasta, version_max, vence_el, contenido_lic, estado',
       )
       .order('creado_en', { ascending: false })
       .limit(500)
@@ -158,13 +183,27 @@ export function PortalLicencias() {
       const respuesta = await fetch('/api/licencias/generar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          equipo: formulario.equipo,
-          nit: formulario.nit,
-          razonSocial: formulario.razonSocial,
-          usuarios: Number(formulario.usuarios),
-          actualizacionesHasta: formulario.actualizacionesHasta,
-        }),
+        body: JSON.stringify(
+          formulario.producto === 'smartparking'
+            ? {
+                producto: 'smartparking',
+                machineId: formulario.equipo,
+                nit: formulario.nit,
+                razonSocial: formulario.razonSocial,
+                email: formulario.email,
+                equipos: Number(formulario.usuarios),
+                versionMax: Number(formulario.versionMax),
+                venceEl: formulario.venceEl,
+              }
+            : {
+                producto: 'dalmata',
+                equipo: formulario.equipo,
+                nit: formulario.nit,
+                razonSocial: formulario.razonSocial,
+                usuarios: Number(formulario.usuarios),
+                actualizacionesHasta: formulario.actualizacionesHasta,
+              },
+        ),
       })
       const cuerpo = (await respuesta.json()) as {
         ok: boolean
@@ -199,11 +238,12 @@ export function PortalLicencias() {
     if (!q) return filas
     return filas.filter((fila) => {
       const bolsa = [
+        fila.producto ?? 'dalmata',
         fila.nit,
         fila.razon_social,
         fila.equipo_id,
         String(fila.cupo_usuarios),
-        fila.actualizaciones_hasta,
+        textoHasta(fila),
         fila.estado,
       ]
         .join(' ')
@@ -245,7 +285,7 @@ export function PortalLicencias() {
               <KeyRound className="size-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-medium tracking-wide text-sky-300 uppercase">DalmatianCount MYR</p>
+              <p className="text-xs font-medium tracking-wide text-sky-300 uppercase">DalmatianCount MYR · SmartParking</p>
               <h1 className="font-heading text-xl text-white">Portal de licencias</h1>
             </div>
           </div>
@@ -292,7 +332,7 @@ export function PortalLicencias() {
           <ol className="mt-6 space-y-1.5 text-xs text-texto-suave">
             <li>1. El cliente te envía el ID de equipo desde el programa.</li>
             <li>2. Generas la licencia aquí y la descargas o copias.</li>
-            <li>3. Se la envías; él la carga en DalmatianCount MYR.</li>
+            <li>3. Se la envías; él la carga en DalmatianCount MYR o en SmartParking.</li>
           </ol>
         </div>
       </main>
@@ -303,7 +343,7 @@ export function PortalLicencias() {
     <main className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">
       <header className="mb-8 flex flex-col gap-4 border-b border-borde pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-medium tracking-wide text-sky-300 uppercase">DalmatianCount MYR</p>
+          <p className="text-xs font-medium tracking-wide text-sky-300 uppercase">DalmatianCount MYR · SmartParking</p>
           <h1 className="font-heading text-2xl text-white md:text-3xl">Portal de licencias</h1>
           <p className="mt-1 text-sm text-texto-suave">
             Sesión: {usuario.email}. Genera el archivo <code className="text-sky-200">.lic</code> y guárdalo en el
@@ -325,18 +365,49 @@ export function PortalLicencias() {
           Generar licencia
         </h2>
         <p className="mt-1 mb-5 max-w-2xl text-sm text-texto-suave">
-          Pega los datos del cliente. La licencia es perpetua; la fecha solo limita hasta cuándo puede instalar
-          actualizaciones nuevas.
+          {esSmartParking
+            ? 'SmartParking: pega el Machine ID que muestra el programa al activar (o déjalo vacío para no atar la licencia a un PC). Sin fecha de vencimiento la licencia es perpetua.'
+            : 'Pega los datos del cliente. La licencia es perpetua; la fecha solo limita hasta cuándo puede instalar actualizaciones nuevas.'}
         </p>
 
         <form onSubmit={generar} className="grid gap-4 rounded-2xl border border-borde bg-tarjeta/60 p-4 md:grid-cols-2 md:p-6">
+          <fieldset className="md:col-span-2">
+            <legend className="mb-1.5 block text-sm text-texto-suave">Producto</legend>
+            <div className="inline-flex rounded-lg border border-borde p-1" role="radiogroup">
+              {(Object.keys(NOMBRE_PRODUCTO) as Producto[]).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={formulario.producto === p}
+                  onClick={() => {
+                    setFormulario((f) => ({ ...f, producto: p, equipo: '' }))
+                    setLicenciaReciente(null)
+                    setErrorGenerar(null)
+                  }}
+                  className={
+                    formulario.producto === p
+                      ? 'rounded-md bg-sky-500 px-3 py-1.5 text-sm font-semibold text-white'
+                      : 'rounded-md px-3 py-1.5 text-sm text-slate-200 hover:bg-white/5'
+                  }
+                >
+                  {NOMBRE_PRODUCTO[p]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <label className="block text-sm md:col-span-2">
-            <span className="mb-1.5 block text-texto-suave">ID del equipo</span>
+            <span className="mb-1.5 block text-texto-suave">
+              {esSmartParking ? 'Machine ID (opcional)' : 'ID del equipo'}
+            </span>
             <input
-              required
+              required={!esSmartParking}
               value={formulario.equipo}
               onChange={(e) => setFormulario((f) => ({ ...f, equipo: e.target.value }))}
-              placeholder="Lo copia el cliente desde la pantalla de licencia"
+              placeholder={
+                esSmartParking ? '16 caracteres, p. ej. 3FA2C19B07D4E8A1' : 'Lo copia el cliente desde la pantalla de licencia'
+              }
+              maxLength={esSmartParking ? 16 : 128}
               className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 font-mono text-sm text-texto outline-none ring-sky-500/40 focus:ring-2"
             />
           </label>
@@ -351,7 +422,7 @@ export function PortalLicencias() {
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1.5 block text-texto-suave">Cupo de usuarios</span>
+            <span className="mb-1.5 block text-texto-suave">{esSmartParking ? 'Equipos contratados' : 'Cupo de usuarios'}</span>
             <input
               required
               type="number"
@@ -372,16 +443,53 @@ export function PortalLicencias() {
               className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
             />
           </label>
-          <label className="block text-sm">
-            <span className="mb-1.5 block text-texto-suave">Actualizaciones hasta</span>
-            <input
-              required
-              type="date"
-              value={formulario.actualizacionesHasta}
-              onChange={(e) => setFormulario((f) => ({ ...f, actualizacionesHasta: e.target.value }))}
-              className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
-            />
-          </label>
+          {esSmartParking ? (
+            <>
+              <label className="block text-sm">
+                <span className="mb-1.5 block text-texto-suave">Correo del cliente (opcional)</span>
+                <input
+                  type="email"
+                  value={formulario.email}
+                  onChange={(e) => setFormulario((f) => ({ ...f, email: e.target.value }))}
+                  placeholder="cliente@empresa.com"
+                  className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1.5 block text-texto-suave">Versión máxima</span>
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  max={99}
+                  step={1}
+                  value={formulario.versionMax}
+                  onChange={(e) => setFormulario((f) => ({ ...f, versionMax: e.target.value }))}
+                  className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1.5 block text-texto-suave">Vence el (vacío = perpetua)</span>
+                <input
+                  type="date"
+                  value={formulario.venceEl}
+                  onChange={(e) => setFormulario((f) => ({ ...f, venceEl: e.target.value }))}
+                  className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
+                />
+              </label>
+            </>
+          ) : (
+            <label className="block text-sm">
+              <span className="mb-1.5 block text-texto-suave">Actualizaciones hasta</span>
+              <input
+                required
+                type="date"
+                value={formulario.actualizacionesHasta}
+                onChange={(e) => setFormulario((f) => ({ ...f, actualizacionesHasta: e.target.value }))}
+                className="w-full rounded-lg border border-borde bg-fondo px-3 py-2.5 text-texto outline-none ring-sky-500/40 focus:ring-2"
+              />
+            </label>
+          )}
           <div className="flex items-end">
             <button
               type="submit"
@@ -401,7 +509,11 @@ export function PortalLicencias() {
 
         {licenciaReciente && (
           <div className="mt-5 rounded-2xl border border-sky-400/30 bg-sky-500/10 p-4 md:p-5">
-            <p className="mb-2 text-sm font-medium text-sky-100">Licencia lista — envíasela al cliente</p>
+            <p className="mb-2 text-sm font-medium text-sky-100">
+              {esSmartParking
+                ? 'Licencia SmartParking lista: el cliente la pega en “Activar licencia”'
+                : 'Licencia lista — envíasela al cliente'}
+            </p>
             <textarea
               readOnly
               rows={4}
@@ -470,6 +582,7 @@ export function PortalLicencias() {
             <thead className="bg-white/5 text-xs tracking-wide text-texto-suave uppercase">
               <tr>
                 <th className="border-b border-borde px-3 py-2.5 font-medium">Fecha</th>
+                <th className="border-b border-borde px-3 py-2.5 font-medium">Producto</th>
                 <th className="border-b border-borde px-3 py-2.5 font-medium">NIT</th>
                 <th className="border-b border-borde px-3 py-2.5 font-medium">Razón social</th>
                 <th className="border-b border-borde px-3 py-2.5 font-medium">Equipo</th>
@@ -482,7 +595,7 @@ export function PortalLicencias() {
             <tbody>
               {filtradas.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-texto-suave">
+                  <td colSpan={9} className="px-3 py-8 text-center text-texto-suave">
                     {cargandoTabla ? 'Cargando…' : 'Aún no hay licencias, o el filtro no encontró coincidencias.'}
                   </td>
                 </tr>
@@ -492,11 +605,14 @@ export function PortalLicencias() {
                     <td className="border-b border-borde/70 px-3 py-2 whitespace-nowrap text-texto-suave">
                       {formatearFecha(fila.creado_en)}
                     </td>
+                    <td className="border-b border-borde/70 px-3 py-2 whitespace-nowrap">
+                      {fila.producto === 'smartparking' ? 'SmartParking' : 'Dalmata'}
+                    </td>
                     <td className="border-b border-borde/70 px-3 py-2 font-mono text-xs">{fila.nit}</td>
                     <td className="border-b border-borde/70 px-3 py-2">{fila.razon_social}</td>
-                    <td className="border-b border-borde/70 px-3 py-2 font-mono text-xs break-all">{fila.equipo_id}</td>
+                    <td className="border-b border-borde/70 px-3 py-2 font-mono text-xs break-all">{fila.equipo_id || 'Cualquier PC'}</td>
                     <td className="border-b border-borde/70 px-3 py-2 text-center">{fila.cupo_usuarios}</td>
-                    <td className="border-b border-borde/70 px-3 py-2 whitespace-nowrap">{fila.actualizaciones_hasta}</td>
+                    <td className="border-b border-borde/70 px-3 py-2 whitespace-nowrap">{textoHasta(fila)}</td>
                     <td className="border-b border-borde/70 px-3 py-2">
                       <span
                         className={
@@ -512,7 +628,7 @@ export function PortalLicencias() {
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          title="Copiar .lic"
+                          title="Copiar licencia"
                           onClick={() => void copiarLicencia(fila.contenido_lic)}
                           className="rounded-md border border-borde p-1.5 text-slate-200 hover:bg-white/5"
                         >
@@ -521,8 +637,8 @@ export function PortalLicencias() {
                         </button>
                         <button
                           type="button"
-                          title="Descargar .lic"
-                          onClick={() => descargarTexto(nombreArchivo(fila.nit), fila.contenido_lic)}
+                          title="Descargar licencia"
+                          onClick={() => descargarTexto(nombreArchivo(fila.nit, fila.producto), fila.contenido_lic)}
                           className="rounded-md border border-borde p-1.5 text-slate-200 hover:bg-white/5"
                         >
                           <Download className="size-3.5" aria-hidden="true" />
