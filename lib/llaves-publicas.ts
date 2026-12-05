@@ -12,15 +12,15 @@ MCowBQYDK2VwAyEA/GfJ3ryZ9ceccCgURqGBLNwMQRh0v59Op1nlfdr6I4E=
 -----END PUBLIC KEY-----
 `
 
-/** MR SmartParking: LICENSE_PUBLIC_KEY de src/services/license.js de Software-SmartParking (RSA). */
+/** MR SmartParking: llave nueva (2026-12-05, huella f1fbf730facd7e35), pareja de SMARTPARKING_LICENCIA_PRIVADA. Está en LICENSE_PUBLIC_KEYS_EXTRA de software-smartparking desde la 0.5.3. */
 export const LLAVE_PUBLICA_SMARTPARKING = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3ACtZakO9r/InruVdwAb
-Okxin8HKL+g6rU+YWgF9RgScstrG3mn9TkomfqDAnTyG3PtM1G8NLniVpJ2b3Mmk
-sCxBH+xp1rHxwC5S7Uis6LBitx/CcKA2pP20WXoSfnmbp/l+JxGpZUHaDJtYgLwp
-NM9K2zSoZiwcPSmWQd1vLDlrawe1pTsSM5fggXW/ZATGtxJMRpzLXv1t6xFjkVh6
-I6IxhHwquD4Nt7V4rilD9gK3xfYRinY4Wd7eXtBAlYtqXrpRrnefjlG/Bic/gBiP
-W3HUz815KG8QySL1xQmCKcaTl6VuOyQZc5nLv0DWQiAWZqsQ7KZPBj8tpuNkP5Qe
-JwIDAQAB
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs4a/KtGJ3UnAH17xMH3z
+CrI0n7jfMpNekFb/UpTCJuB6eDI5cmi8l/J+eCd2sCm6dKMGUG5KVBqMROHXah08
+aHg4XWKBr3nMqT9KDkkitqRMreerE+1b8YiJHfDZffLBI56CRGJGUqNGorIa7gCw
+K6WTWi3iFt+79MVAmgVdOQMaGkerQGWmn/WBlpbhE/OFWplte3rD8lrtwdzDTHbX
+th/afbdLAKMBvbihJT/h8ldgo+YWbBihoRyzqNpWP2gxFCk0fQUbMHvZaYqADbZ1
++kfwltzK0P44DIuDiA3Sg6nT7gdGYEf23hgP24w/0LHHirn8U2bG3roX9KWj0hxt
+qwIDAQAB
 -----END PUBLIC KEY-----
 `
 

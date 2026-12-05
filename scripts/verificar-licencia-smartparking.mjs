@@ -33,9 +33,13 @@ function decodificar(token) {
 
 // --- Validación de entrada ---
 assert.throws(() => parsearEntradaSmartParking({ machineId: 'xyz', nit: '9001', razonSocial: 'A' }), /Machine ID/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '', razonSocial: 'A' }), /NIT/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '9001', razonSocial: 'A', venceEl: '2001-01-01' }), /ya pasó/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '9001', razonSocial: 'A', versionMax: 0 }), /versión/)
+const MID = '3FA2C19B07D4E8A1'
+// Sin Machine ID la licencia serviría en cualquier PC: el portal no la emite.
+assert.throws(() => parsearEntradaSmartParking({ nit: '9001', razonSocial: 'A' }), /Machine ID/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: '   ', nit: '9001', razonSocial: 'A' }), /Machine ID/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: MID, nit: '', razonSocial: 'A' }), /NIT/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: MID, nit: '9001', razonSocial: 'A', venceEl: '2001-01-01' }), /ya pasó/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: MID, nit: '9001', razonSocial: 'A', versionMax: 0 }), /versión/)
 const entrada = parsearEntradaSmartParking({
   machineId: '3fa2c19b07d4e8a1',
   nit: '901.555.444-5',
@@ -62,13 +66,15 @@ assert.equal(payload.lic, 'prueba-1')
 assert.equal(payload.type, 'perpetual')
 assert.equal(payload.exp, undefined)
 
+assert.throws(() => construirPayloadSmartParking({ ...entrada, machineId: '' }), /Machine ID/)
+
 const conVence = construirPayloadSmartParking(
-  { ...entrada, machineId: '', venceEl: '2030-06-30' },
+  { ...entrada, venceEl: '2030-06-30' },
   'x',
   Date.parse('2026-12-05T12:00:00Z'),
 )
 assert.equal(conVence.type, 'subscription')
-assert.equal(conVence.machine_id, undefined)
+assert.equal(conVence.machine_id, '3FA2C19B07D4E8A1')
 assert.equal(new Date(conVence.exp * 1000).toISOString(), '2030-07-01T04:59:59.000Z') // 23:59:59 hora Colombia
 
 assert.throws(
@@ -111,9 +117,6 @@ try {
 
   const otroPc = firmarLicenciaSmartParking({ ...datos, machineId: 'AAAAAAAAAAAAAAAA' }, { privadaPem: privada }).token
   assert.equal(lic.activate(temp, otroPc).ok, false, 'una licencia de otro PC debe rechazarse')
-
-  const libre = firmarLicenciaSmartParking({ ...datos, machineId: '' }, { privadaPem: privada }).token
-  assert.equal(lic.activate(temp, libre).ok, true, 'una licencia sin Machine ID vale en cualquier PC')
 
   const otraLlave = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
   assert.equal(lic.activate(temp, firmarLicenciaSmartParking(datos, { privadaPem: otraLlave }).token).ok, false)
