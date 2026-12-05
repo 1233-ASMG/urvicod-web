@@ -32,25 +32,25 @@ export const siteConfig = {
     },
     /**
      * DalmatianCount MYR — contabilidad de escritorio (Electron).
-     * urlInstalador: Release dalmatiancount-v0.1.1 del repo público Instaladores; override con
+     * urlInstalador: Release dalmatiancount-v0.1.2 del repo público Instaladores; override con
      * NEXT_PUBLIC_DALMATIAN_INSTALLER_URL.
      */
     dalmatianCount: {
       nombre: 'DalmatianCount MYR',
       tipo: 'Software de escritorio',
       urlInstalador:
-        'https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-v0.1.1/DalmatianCount.MYR.Setup.0.1.1.exe',
+        'https://github.com/1233-ASMG/Instaladores/releases/download/dalmatiancount-v0.1.2/DalmatianCount.MYR.Setup.0.1.2.exe',
     },
     /**
      * SmartParking — parqueadero de escritorio (Electron).
-     * urlInstalador: Release smartparking-v0.5.1 del repo público Instaladores; override con
+     * urlInstalador: Release smartparking-v0.5.2 del repo público Instaladores; override con
      * NEXT_PUBLIC_SMARTPARKING_INSTALLER_URL.
      */
     smartParking: {
       nombre: 'SmartParking',
       tipo: 'Software de escritorio',
       urlInstalador:
-        'https://github.com/1233-ASMG/Instaladores/releases/download/smartparking-v0.5.1/MR_SMARTPARKING_Setup_0.5.1.exe',
+        'https://github.com/1233-ASMG/Instaladores/releases/download/smartparking-v0.5.2/MR_SMARTPARKING_Setup_0.5.2.exe',
     },
   },
 } as const
