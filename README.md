@@ -58,7 +58,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 - TypeScript estricto, sin `ignoreBuildErrors` (no se ocultan errores).
 - Datos del cotizador validados y limitados; consentimiento Ley 1581 de 2012.
 - No se guardan mensajes del chat ni datos en servidores propios.
-- Portal `/licencias`: solo correos de `LICENCIAS_EMAILS_PERMITIDOS` emiten; la API valida el `Origin` y no devuelve detalles internos; RLS limita la tabla a `public.vendedores`.
+- Portal `/licencias`: solo emiten las cuentas de `public.vendedores` (Supabase) o de `LICENCIAS_EMAILS_PERMITIDOS` (Vercel); antes de firmar comprueba que la llave privada sea la pareja de la que trae cada programa; la API valida el `Origin` y no devuelve detalles internos; RLS limita la tabla a `public.vendedores`.
 - Dependencias: `npm audit` en 0 (Next.js 16.5.0 corrige RCE críticas de 16.4.x).
 
 ## Privacidad

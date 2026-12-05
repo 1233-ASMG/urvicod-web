@@ -31,7 +31,8 @@ El portal no deja mezclarlos: la API exige el producto (no hay valor por defecto
 3. `SUPABASE_URL` = misma URL (opcional si ya está la NEXT_PUBLIC_)
 4. `SUPABASE_ANON_KEY` = misma anon/publishable (opcional si ya está la NEXT_PUBLIC_)
 5. `SUPABASE_SERVICE_ROLE_KEY`: **no la configures**. El flujo actual no la usa y, si se filtra, salta todas las políticas RLS (principio de mínimo privilegio).
-6. `LICENCIAS_EMAILS_PERMITIDOS` = correos de los vendedores separados por coma. **Obligatoria**: sin ella el portal no emite licencias.
+6. Quién puede emitir: cualquier cuenta que esté en la tabla `public.vendedores` de Supabase (`insert into public.vendedores (user_id) values ('<uuid de auth.users>');`) **o** en `LICENCIAS_EMAILS_PERMITIDOS` (correos separados por coma, en Vercel). Basta con una de las dos.
+   Antes de firmar, el portal comprueba que cada llave privada sea la pareja de la pública que trae el programa (`lib/llaves-publicas.ts`). Si no lo es, no emite nada y lo dice: así nunca sale una licencia que el programa rechazaría.
 7. `DALMATA_LICENCIA_PRIVADA` = contenido PEM de la llave **privada** Ed25519 (la misma que usas con `emitir-licencia.mjs`). En Vercel puedes pegar el PEM multilínea o una sola línea con `\n`.
 
 No subas el PEM ni el service role al repo. `.gitignore` ya ignora `*.pem` y `.env*.local`.

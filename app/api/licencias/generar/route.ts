@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { firmarLicencia, parsearEntradaLicencia } from '@/lib/licencia-firma'
-import { firmarLicenciaSmartParking, parsearEntradaSmartParking } from '@/lib/licencia-smartparking'
+import { firmarLicencia, leerPemPrivado, parsearEntradaLicencia } from '@/lib/licencia-firma'
+import { firmarLicenciaSmartParking, leerPemPrivadoSmartParking, parsearEntradaSmartParking } from '@/lib/licencia-smartparking'
+import { esParejaDe, LLAVE_PUBLICA_DALMATA, LLAVE_PUBLICA_SMARTPARKING } from '@/lib/llaves-publicas'
 import { errorIdDeOtroProducto, esProductoLicencia, type ProductoLicencia } from '@/lib/licencias-tipos'
 import { crearClienteServer } from '@/lib/supabase/server'
 
@@ -47,6 +48,18 @@ function emailPermitido(email: string | undefined): boolean {
   return !!email && lista.includes(email.toLowerCase())
 }
 
+/**
+ * Puede emitir quien esté en LICENCIAS_EMAILS_PERMITIDOS (Vercel) o en public.vendedores
+ * (Supabase). La tabla solo se edita desde el SQL Editor o con service role, así que
+ * nadie se agrega solo desde el navegador.
+ */
+async function puedeEmitir(supabase: ClienteSupabase, email: string | undefined): Promise<boolean> {
+  if (emailPermitido(email)) return true
+  const { data, error } = await supabase.rpc('es_vendedor')
+  if (error) console.error('[licencias/generar] es_vendedor', error)
+  return !error && data === true
+}
+
 /** Solo peticiones desde el propio sitio (defensa extra contra CSRF). */
 function origenValido(request: Request): boolean {
   const origen = request.headers.get('origin')
@@ -83,9 +96,13 @@ export async function POST(request: Request) {
       return NextResponse.json<CuerpoError>({ ok: false, error: 'Debes iniciar sesión para generar licencias.' }, { status: 401 })
     }
 
-    if (!emailPermitido(user.email)) {
+    if (!(await puedeEmitir(supabase, user.email))) {
       return NextResponse.json<CuerpoError>(
-        { ok: false, error: 'Tu cuenta no está autorizada para emitir licencias.' },
+        {
+          ok: false,
+          error:
+            'Tu cuenta no está autorizada para emitir licencias. Agrégala a public.vendedores en Supabase o a LICENCIAS_EMAILS_PERMITIDOS en Vercel.',
+        },
         { status: 403 },
       )
     }
@@ -128,7 +145,19 @@ export async function POST(request: Request) {
 
     let contenido: string
     try {
-      contenido = firmarLicencia(entrada)
+      const pem = leerPemPrivado()
+      if (!esParejaDe(pem, LLAVE_PUBLICA_DALMATA)) {
+        console.error('[licencias/generar] DALMATA_LICENCIA_PRIVADA no es la pareja de la llave pública del programa')
+        return NextResponse.json<CuerpoError>(
+          {
+            ok: false,
+            error:
+              'La llave DALMATA_LICENCIA_PRIVADA de Vercel no corresponde a la que trae DalmatianCount MYR: el programa rechazaría la licencia. No se emitió nada.',
+          },
+          { status: 500 },
+        )
+      }
+      contenido = firmarLicencia(entrada, pem)
     } catch (err) {
       console.error('[licencias/generar] firma', err)
       return NextResponse.json<CuerpoError>(
@@ -198,7 +227,19 @@ async function generarSmartParking(supabase: ClienteSupabase, userId: string, js
   const id = randomUUID()
   let token: string
   try {
-    token = firmarLicenciaSmartParking(entrada, { id }).token
+    const pem = leerPemPrivadoSmartParking()
+    if (!esParejaDe(pem, LLAVE_PUBLICA_SMARTPARKING)) {
+      console.error('[licencias/generar] SMARTPARKING_LICENCIA_PRIVADA no es la pareja de la llave pública del programa')
+      return NextResponse.json<CuerpoError>(
+        {
+          ok: false,
+          error:
+            'La llave SMARTPARKING_LICENCIA_PRIVADA de Vercel no corresponde a la que trae MR SmartParking: el programa rechazaría la licencia. No se emitió nada.',
+        },
+        { status: 500 },
+      )
+    }
+    token = firmarLicenciaSmartParking(entrada, { id, privadaPem: pem }).token
   } catch (err) {
     console.error('[licencias/generar] firma smartparking', err)
     return NextResponse.json<CuerpoError>(
