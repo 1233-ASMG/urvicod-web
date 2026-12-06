@@ -53,7 +53,7 @@ assert.equal(entrada.email, 'admin@parqueadero.co')
 const { token } = firmarLicenciaSmartParking(entrada, { privadaPem: privada, id: 'prueba-1' })
 const { ok, cabecera, payload } = decodificar(token)
 assert.ok(ok, 'la firma RS256 debe verificar con la llave pública')
-assert.deepEqual(cabecera, { alg: 'RS256', typ: 'JWT' })
+assert.deepEqual(cabecera, { alg: 'RS256', typ: 'JWT', kid: 'sp-2026-12-05' })
 assert.equal(payload.iss, 'mrsmartservice')
 assert.equal(payload.sid, 3)
 assert.equal(payload.major_max, 1)
@@ -91,7 +91,10 @@ try {
   const requireSp = createRequire(join(dirSp, 'package.json'))
   const rutaJwt = requireSp.resolve('jsonwebtoken')
   let fuente = readFileSync(licenseJs, 'utf8')
-  fuente = fuente.replace(/const LICENSE_PUBLIC_KEY = `[^`]+`;/, `const LICENSE_PUBLIC_KEY = ${JSON.stringify(publica)};`)
+  // Se verifica solo con la llave de prueba (en el programa: la nueva y la original).
+  const conLlave = fuente.replace(/let publicKeysInUse = \[[^\]]+\];/, `let publicKeysInUse = [${JSON.stringify(publica)}];`)
+  assert.notEqual(conLlave, fuente, 'no encontré publicKeysInUse en license.js de SmartParking')
+  fuente = conLlave
   fuente = fuente.replace("require('jsonwebtoken')", `require(${JSON.stringify(rutaJwt)})`)
   writeFileSync(join(temp, 'license.js'), fuente)
   copyFileSync(join(dirSp, 'src', 'services', 'messages.js'), join(temp, 'messages.js'))
@@ -114,7 +117,7 @@ try {
   assert.equal(lic.activate(temp, otroPc).ok, false, 'una licencia de otro PC debe rechazarse')
 
   const libre = firmarLicenciaSmartParking({ ...datos, machineId: '' }, { privadaPem: privada }).token
-  assert.equal(lic.activate(temp, libre).ok, true, 'una licencia sin Machine ID vale en cualquier PC')
+  assert.equal(lic.activate(temp, libre).ok, false, 'una licencia sin Machine ID se rechaza (serviría en cualquier PC)')
 
   const otraLlave = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()
   assert.equal(lic.activate(temp, firmarLicenciaSmartParking(datos, { privadaPem: otraLlave }).token).ok, false)
@@ -124,7 +127,7 @@ try {
   const { firmarJwtRs256 } = await import('../lib/licencia-smartparking.ts')
   assert.equal(lic.activate(temp, firmarJwtRs256(vencida, privada)).ok, false, 'una licencia vencida debe rechazarse')
 
-  console.log('✓ el license.js real de SmartParking acepta las licencias del portal (y rechaza otro PC, otra llave y vencidas)')
+  console.log('✓ el license.js real de SmartParking acepta las licencias del portal (y rechaza otro PC, sin PC, otra llave y vencidas)')
 } finally {
   rmSync(temp, { recursive: true, force: true })
 }

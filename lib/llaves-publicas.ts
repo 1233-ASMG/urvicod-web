@@ -13,17 +13,19 @@ MCowBQYDK2VwAyEA/GfJ3ryZ9ceccCgURqGBLNwMQRh0v59Op1nlfdr6I4E=
 `
 
 /**
- * MR SmartParking: LICENSE_PUBLIC_KEY de src/services/license.js (RSA, kid sp-2026-12).
- * Reemplaza la llave anterior, cuya privada quedó expuesta en el historial de otro repo.
+ * MR SmartParking: llave nueva (2026-12-05, huella f1fbf730facd7e35), pareja de
+ * SMARTPARKING_LICENCIA_PRIVADA en Vercel. Está en el programa desde la 0.5.3. Reemplaza la
+ * original, cuya privada quedó expuesta en el historial de otro repo (el programa la sigue
+ * aceptando solo para las licencias ya entregadas).
  */
 export const LLAVE_PUBLICA_SMARTPARKING = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiS9+wFb8APHx1VtnFCew
-Nq+Z7a82OzN91oQtbwL2CG5W9k6dlVCuL6FpV3ZOYi1eGQ1hwfcSRUJxeQg+4tyN
-UIN/q17p9gRsl/tuXj6fKPL1a7/TK8Rp7LRiVN7XUf9k1nvMw+wmqp5XwQzafKAT
-VxxUEBgzQQOqXLGR3bs7y5KQnxBEaiZSesDuTvshZ8x56FnknA89AtrhI316tQDN
-cnSM3x/fzp7B0+q8o7x8stBiIF/kHhNm4UxmERvmGiu2nXPdxoHXMCCzb1kqwKgN
-7405oQPY6EkwQjfw0wtHRQbpBF1J37sW1E3JCgq82vksLAuEQGiUJg8yh7wlRY/6
-dwIDAQAB
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAs4a/KtGJ3UnAH17xMH3z
+CrI0n7jfMpNekFb/UpTCJuB6eDI5cmi8l/J+eCd2sCm6dKMGUG5KVBqMROHXah08
+aHg4XWKBr3nMqT9KDkkitqRMreerE+1b8YiJHfDZffLBI56CRGJGUqNGorIa7gCw
+K6WTWi3iFt+79MVAmgVdOQMaGkerQGWmn/WBlpbhE/OFWplte3rD8lrtwdzDTHbX
+th/afbdLAKMBvbihJT/h8ldgo+YWbBihoRyzqNpWP2gxFCk0fQUbMHvZaYqADbZ1
++kfwltzK0P44DIuDiA3Sg6nT7gdGYEf23hgP24w/0LHHirn8U2bG3roX9KWj0hxt
+qwIDAQAB
 -----END PUBLIC KEY-----
 `
 

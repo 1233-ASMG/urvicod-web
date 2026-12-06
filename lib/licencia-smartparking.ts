@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs'
 export const SMARTPARKING_SOFTWARE_ID = 3
 export const SMARTPARKING_ISSUER = 'mrsmartservice'
 /** Identifica la llave con que se firmó; permite cambiarla en el futuro sin adivinar. */
-export const SMARTPARKING_KID = 'sp-2026-12'
+export const SMARTPARKING_KID = 'sp-2026-12-05'
 
 export type EntradaLicenciaSmartParking = {
   /** Machine ID del PC (16 caracteres hex). Vacío = licencia sin atar a un equipo. */
