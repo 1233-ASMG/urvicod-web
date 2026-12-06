@@ -10,6 +10,7 @@ import {
   type LicenciaFila,
   type ProductoLicencia,
 } from '@/lib/licencias-tipos'
+import { PortalClaves } from '@/components/portal-claves'
 import { crearClienteBrowser } from '@/lib/supabase/browser'
 import { supabaseConfiguradoEnCliente } from '@/lib/supabase/env'
 
@@ -373,9 +374,9 @@ export function PortalLicencias() {
             </button>
           </form>
           <ol className="mt-6 space-y-1.5 text-xs text-texto-suave">
-            <li>1. El cliente te envía el ID de equipo desde el programa.</li>
-            <li>2. Generas la licencia aquí y la descargas o copias.</li>
-            <li>3. Se la envías; él la carga en DalmatianCount MYR o en SmartParking.</li>
+            <li>1. Generas una clave de producto por cada PC vendido y se la envías al cliente.</li>
+            <li>2. El cliente la escribe en el programa y se activa por internet.</li>
+            <li>3. Sin internet: el cliente te envía el ID del equipo y generas la licencia manual.</li>
           </ol>
         </div>
       </main>
@@ -402,9 +403,11 @@ export function PortalLicencias() {
         </button>
       </header>
 
+      {supabase && <PortalClaves supabase={supabase} />}
+
       <section aria-labelledby="titulo-generar" className="mb-10">
         <h2 id="titulo-generar" className="font-heading text-lg text-white">
-          Generar licencia
+          Licencia manual (cliente sin internet)
         </h2>
         <p className="mt-1 mb-5 max-w-2xl text-sm text-texto-suave">
           {esSmartParking
