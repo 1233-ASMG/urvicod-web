@@ -16,7 +16,8 @@ export type InstaladorGitHub = { version: string; archivo: string; descargas: nu
 /**
  * Contador oficial de GitHub para cada instalador (.exe) del repo público Instaladores.
  * GitHub solo da el total por archivo (sin fechas); las fechas salen de la tabla descargas.
- * La respuesta de GitHub se guarda en caché 1 hora (sin token, GitHub permite 60 consultas/hora).
+ * La respuesta de GitHub se guarda en caché 1 hora (sin token, GitHub permite 60 consultas/hora
+ * por IP, y las de Vercel son compartidas: con GITHUB_TOKEN el límite sube a 5000).
  */
 export async function GET() {
   const supabase = await crearClienteServer()
@@ -27,7 +28,12 @@ export async function GET() {
 
   try {
     const respuesta = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'urvicod-web' },
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'urvicod-web',
+        // Opcional: token sin permisos (solo lectura de repos públicos) para subir el límite de 60 a 5000/hora.
+        ...(process.env.GITHUB_TOKEN?.trim() ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN.trim()}` } : {}),
+      },
       next: { revalidate: 3600 },
       signal: AbortSignal.timeout(5000),
     })

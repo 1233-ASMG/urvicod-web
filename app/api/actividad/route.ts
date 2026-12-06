@@ -8,6 +8,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const TIPOS = new Set(['inicio', 'pagina', 'ping'])
 const TAMANO_MAXIMO = 1024
 
+/**
+ * Límite por IP en memoria (por instancia del servidor): 40 avisos por minuto alcanzan de sobra
+ * para una persona (1 ping cada 20 s + cambios de página) y evitan que un script llene Supabase.
+ */
+const LIMITE_POR_MINUTO = 40
+const avisos = new Map<string, { cuenta: number; desde: number }>()
+
+function excedeLimite(ip: string): boolean {
+  const ahora = Date.now()
+  if (avisos.size > 5000) {
+    for (const [clave, valor] of avisos) if (ahora - valor.desde > 60_000) avisos.delete(clave)
+    if (avisos.size > 5000) avisos.clear()
+  }
+  const actual = avisos.get(ip)
+  if (!actual || ahora - actual.desde > 60_000) {
+    avisos.set(ip, { cuenta: 1, desde: ahora })
+    return false
+  }
+  actual.cuenta += 1
+  return actual.cuenta > LIMITE_POR_MINUTO
+}
+
 /** Solo se aceptan avisos enviados por la propia web (no desde otro sitio ni desde scripts). */
 function mismoOrigen(request: Request): boolean {
   if (request.headers.get('sec-fetch-site') === 'same-origin') return true
@@ -34,7 +56,7 @@ export async function POST(request: Request) {
   try {
     const userAgent = request.headers.get('user-agent')
     const ip = ipDelVisitante(request.headers)
-    if (!mismoOrigen(request) || esBot(userAgent) || !ip) return vacio
+    if (!mismoOrigen(request) || esBot(userAgent) || !ip || excedeLimite(ip)) return vacio
 
     const cuerpoTexto = await request.text()
     if (cuerpoTexto.length > TAMANO_MAXIMO) return vacio
@@ -45,8 +67,9 @@ export async function POST(request: Request) {
     const ruta = texto(raw.ruta, 200) ?? '/'
     if (!UUID.test(id) || !TIPOS.has(tipo) || !ruta.startsWith('/')) return vacio
 
+    // También en 'pagina': si el 'inicio' se perdió, la visita se crea con todos sus datos.
     const datos =
-      tipo === 'inicio'
+      tipo !== 'ping'
         ? {
             ...ubicacionDelVisitante(request.headers),
             ...describirNavegador(userAgent ?? ''),

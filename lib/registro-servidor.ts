@@ -13,6 +13,15 @@ import { supabaseAnonKeyOpcional, supabaseUrlOpcional } from './supabase/env'
 
 const TIEMPO_MAXIMO_MS = 1500
 
+/** Un mismo error se escribe en los logs como mucho una vez cada 10 minutos (sin datos del visitante). */
+const ultimoAviso = new Map<string, number>()
+function avisar(funcion: string, detalle: string) {
+  const ahora = Date.now()
+  if (ahora - (ultimoAviso.get(funcion) ?? 0) < 600_000) return
+  ultimoAviso.set(funcion, ahora)
+  console.error(`[registro] ${funcion}: ${detalle}`)
+}
+
 function secreto(): string | null {
   const valor = process.env.LICENCIAS_API_SECRETO?.trim()
   return valor && valor.length >= 32 ? valor : null
@@ -33,13 +42,13 @@ async function llamar<T>(funcion: string, parametros: Record<string, unknown>): 
       cache: 'no-store',
     })
     if (!respuesta.ok) {
-      console.error(`[registro] ${funcion}: HTTP ${respuesta.status}`)
+      avisar(funcion, `HTTP ${respuesta.status}`)
       return null
     }
     const texto = await respuesta.text()
     return (texto ? JSON.parse(texto) : null) as T | null
   } catch (err) {
-    console.error(`[registro] ${funcion}:`, err instanceof Error ? err.message : err)
+    avisar(funcion, err instanceof Error ? err.message : 'error')
     return null
   }
 }

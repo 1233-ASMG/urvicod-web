@@ -39,7 +39,6 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 | `lib/licencia-firma.ts` | Canonicalización + firma compatible con Dalmata-ERP |
 | `public/` | Favicon SVG y recursos estáticos |
 | `docs/portal-licencias.md` | Env vars de Vercel, migración SQL y guía rápida del vendedor |
-| `docs/visitas-y-descargas.md` | Registro de visitas, bloqueo de IPs y contador de descargas (cuadros de administrador en `/licencias`) |
 
 ## Cómo editar lo más común
 

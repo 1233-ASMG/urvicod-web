@@ -19,13 +19,17 @@ async function refrescar(): Promise<void> {
   venceEn = Date.now() + DURACION_MS
 }
 
+let cargadaAlgunaVez = false
+
 export async function ipEstaBloqueada(ip: string): Promise<boolean> {
   if (Date.now() > venceEn) {
     // Si llegan muchas peticiones a la vez, solo una consulta a Supabase.
     cargando ??= refrescar().finally(() => {
       cargando = null
+      cargadaAlgunaVez = true
     })
-    await cargando
+    // Solo la primera vez se espera la lista; después se usa la anterior mientras llega la nueva.
+    if (!cargadaAlgunaVez) await cargando
   }
   return lista.has(ip)
 }
