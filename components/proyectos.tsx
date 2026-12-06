@@ -124,7 +124,7 @@ export function Proyectos() {
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
                   {instaladorDisponible ? (
                     <a
-                      href={urlInstalador}
+                      href="/descargar/dalmatiancount"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
@@ -180,7 +180,7 @@ export function Proyectos() {
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col">
                   {instaladorParkingDisponible ? (
                     <a
-                      href={urlInstaladorParking}
+                      href="/descargar/smartparking"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"

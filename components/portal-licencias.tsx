@@ -10,6 +10,8 @@ import {
   type LicenciaFila,
   type ProductoLicencia,
 } from '@/lib/licencias-tipos'
+import { PanelDescargas } from '@/components/panel-descargas'
+import { PanelVisitas } from '@/components/panel-visitas'
 import { PortalClaves } from '@/components/portal-claves'
 import { crearClienteBrowser } from '@/lib/supabase/browser'
 import { supabaseConfiguradoEnCliente } from '@/lib/supabase/env'
@@ -106,8 +108,11 @@ function descargarTexto(nombre: string, contenido: string) {
   URL.revokeObjectURL(url)
 }
 
-/** Portal interno: login, generar .lic y tabla de historial. */
-export function PortalLicencias() {
+/**
+ * Portal interno: login, generar .lic y tabla de historial.
+ * Los administradores ven además los cuadros de visitas y descargas.
+ */
+export function PortalLicencias({ miIp = null }: { miIp?: string | null }) {
   const configurado = supabaseConfiguradoEnCliente()
   const supabase = useMemo(() => (configurado ? crearClienteBrowser() : null), [configurado])
   const [cargandoSesion, setCargandoSesion] = useState(configurado)
@@ -116,6 +121,7 @@ export function PortalLicencias() {
   const [clave, setClave] = useState('')
   const [errorAuth, setErrorAuth] = useState<string | null>(null)
   const [entrando, setEntrando] = useState(false)
+  const [esAdmin, setEsAdmin] = useState(false)
 
   const [formulario, setFormulario] = useState<Formulario>(formularioVacio)
   const [generando, setGenerando] = useState(false)
@@ -183,6 +189,21 @@ export function PortalLicencias() {
     }
     setCargandoTabla(false)
   }, [supabase])
+
+  // Visitas y descargas solo para la tabla administradores (no para todos los vendedores).
+  useEffect(() => {
+    if (!supabase || !usuario) {
+      setEsAdmin(false)
+      return
+    }
+    let vivo = true
+    void supabase.rpc('es_admin').then(({ data, error }) => {
+      if (vivo) setEsAdmin(!error && data === true)
+    })
+    return () => {
+      vivo = false
+    }
+  }, [supabase, usuario])
 
   useEffect(() => {
     if (usuario) void cargarHistorial()
@@ -739,6 +760,13 @@ export function PortalLicencias() {
           </table>
         </div>
       </section>
+
+      {supabase && esAdmin && (
+        <div className="mt-12 border-t border-borde pt-10">
+          <PanelVisitas supabase={supabase} miIp={miIp} />
+          <PanelDescargas supabase={supabase} />
+        </div>
+      )}
     </main>
   )
 }

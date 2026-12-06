@@ -1,10 +1,12 @@
 import { ChatAsistente } from '@/components/chat-asistente'
 import { EncabezadoSitio } from '@/components/encabezado-sitio'
 import { PieSitio } from '@/components/pie-sitio'
+import { RegistroActividad } from '@/components/registro-actividad'
 
 /**
  * Layout del sitio público: encabezado, pie y chat compartidos
  * (inicio, /proyectos, /cotizar, /privacidad, /qr).
+ * RegistroActividad cuenta las visitas (ver /privacidad); el portal interno no se registra.
  */
 export default function SitioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -19,6 +21,7 @@ export default function SitioLayout({ children }: Readonly<{ children: React.Rea
       {children}
       <PieSitio />
       <ChatAsistente />
+      <RegistroActividad />
     </>
   )
 }

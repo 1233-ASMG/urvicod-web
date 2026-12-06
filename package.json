@@ -12,7 +12,8 @@
     "test:licencia": "node scripts/verificar-firma-licencia.mjs",
     "test:licencia-smartparking": "node scripts/verificar-licencia-smartparking.mjs",
     "test:productos": "node --experimental-strip-types scripts/verificar-separacion-productos.mjs",
-    "test:claves": "node --experimental-strip-types scripts/verificar-claves-producto.mjs"
+    "test:claves": "node --experimental-strip-types scripts/verificar-claves-producto.mjs",
+    "test:visitas": "node --experimental-strip-types scripts/verificar-visitas.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

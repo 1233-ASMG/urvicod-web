@@ -11,7 +11,7 @@ Página comercial de **URVICOD**: páginas web, software a la medida y chatbots 
 - [Next.js 16](https://nextjs.org) + React 19 + TypeScript (modo estricto)
 - Tailwind CSS v4
 - Lucide (iconos)
-- Sitio público sin backend: cotizador y chat funcionan 100% en el navegador (**costo $0**)
+- Sitio público: cotizador y chat funcionan 100% en el navegador (**costo $0**); el registro de visitas y descargas usa la API de Next + Supabase
 - Portal interno `/licencias`: API de Next + Supabase (Auth y tabla `licencias`)
 
 ## Cómo ejecutar
