@@ -16,13 +16,13 @@ El portal no deja mezclarlos: la API exige el producto (no hay valor por defecto
 | UI vendedor | `/licencias` → `app/(portal)/licencias/page.tsx`, `components/portal-licencias.tsx` |
 | API firmar + guardar | `POST /api/licencias/generar` → `app/api/licencias/generar/route.ts` |
 | Firma | `lib/licencia-firma.ts` |
-| Migración SQL + RLS | `supabase/migrations/20261202_licencias.sql` |
+| Migración SQL + RLS | Repo privado Dalmata-ERP → `supabase/portal-licencias/` |
 
 ## Qué debe pegar Aaron en Vercel (Environment Variables)
 
 **Públicas (Production + Preview si usas el portal en previews):**
 
-1. `NEXT_PUBLIC_SUPABASE_URL` = `https://wvxzlmnnmqboavxhppml.supabase.co`
+1. `NEXT_PUBLIC_SUPABASE_URL` = `https://TU_PROYECTO.supabase.co`
 2. `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon/publishable key del proyecto  
    (o `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` si prefieres ese nombre)
 
@@ -39,8 +39,8 @@ No subas el PEM ni el service role al repo. `.gitignore` ya ignora `*.pem` y `.e
 
 ## Aplicar la base de datos
 
-1. Supabase → SQL Editor → pegar `supabase/migrations/20261202_licencias.sql` → Run.
-2. Pegar también `supabase/migrations/20261204_licencias_vendedores.sql` → Run. Restringe la tabla a la lista `public.vendedores` (antes cualquier usuario autenticado podía leer todas las licencias).
+1. Supabase → SQL Editor → pegar `20261202_licencias.sql` (repo privado Dalmata-ERP, `supabase/portal-licencias/`) → Run.
+2. Pegar también `20261204_licencias_vendedores.sql`, `20261205_licencias_smartparking.sql` y `20261206_es_vendedor_sin_anon.sql` → Run. Restringe la tabla a la lista `public.vendedores` (antes cualquier usuario autenticado podía leer todas las licencias).
 3. Authentication → Users → Invite / Create user(s) para vendedores, y agrega cada uno a `public.vendedores`:
    `insert into public.vendedores (user_id) values ('<uuid del usuario>');`
 4. **Obligatorio**: desactiva el registro público (Authentication → Providers → Email → *Allow new users to sign up* en off).

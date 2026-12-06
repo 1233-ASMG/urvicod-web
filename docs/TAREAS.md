@@ -22,7 +22,7 @@ La web está en producción: https://urvicod-web.vercel.app
 ## Portal de licencias
 
 - [x] Ruta `/licencias` + API de firma + migración SQL (diciembre 2026, PR #2).
-- [ ] Aaron: pegar env en Vercel (incluida `LICENCIAS_EMAILS_PERMITIDOS`) y correr las dos migraciones de `supabase/migrations/`.
+- [ ] Aaron: pegar env en Vercel (incluida `LICENCIAS_EMAILS_PERMITIDOS`) y correr las migraciones de `supabase/portal-licencias/` (repo privado Dalmata-ERP).
 - [ ] Aaron: crear usuarios vendedor en Supabase Auth, agregarlos a `public.vendedores` y desactivar el registro público.
 
 ## Prioridad baja (mejoras futuras)

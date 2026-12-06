@@ -207,7 +207,7 @@ function errorGuardado(error: unknown) {
     {
       ok: false,
       error:
-        'La licencia se firmó pero no se guardó en el historial. ¿Aplicaste las migraciones SQL (incluida 20261205_licencias_smartparking.sql) y las políticas RLS?',
+        'La licencia se firmó pero no se guardó en el historial. ¿Están aplicadas las migraciones SQL y las políticas RLS del portal?',
     },
     { status: 500 },
   )

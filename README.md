@@ -32,7 +32,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 | `app/(sitio)/` | Sitio público: inicio, `proyectos/`, `cotizar/`, `privacidad/`, `qr/` (+ layout con encabezado/pie/chat) |
 | `app/(portal)/licencias/` | Portal interno de licencias de DalmatianCount MYR y SmartParking, separados por producto (auth Supabase) |
 | `app/api/licencias/generar/` | API server-side que firma `.lic` (Ed25519) y guarda historial |
-| `supabase/migrations/` | Esquema (sin datos) de la tabla `licencias`, `vendedores` y políticas RLS |
+| Esquema SQL | Las migraciones de `licencias`, `vendedores` y RLS están en el repo privado Dalmata-ERP (`supabase/portal-licencias/`) |
 | `components/` | Componentes en español: `hero`, `servicios`, `proyectos`, `precios`, `cotizador`, `portal-licencias`, etc. |
 | `lib/site-config.ts` | **Único lugar** para editar contacto, WhatsApp, correo, ciudades y redes |
 | `lib/catalogo.ts` | **Único lugar** para editar precios públicos (COP) y paquetes |
@@ -70,7 +70,7 @@ El cotizador envía el resumen por WhatsApp/correo del propio cliente y el asist
 1. Repo: `1233-ASMG/urvicod-web`.
 2. Framework: Next.js (autodetectado).
 3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `LICENCIAS_EMAILS_PERMITIDOS`, `DALMATA_LICENCIA_PRIVADA`). La service role **no** hace falta.
-4. Aplica en orden las migraciones de `supabase/migrations/` en el SQL Editor de Supabase, crea los vendedores en Auth, agrégalos a `public.vendedores` y desactiva el registro público.
+4. Aplica en orden las migraciones del repo privado Dalmata-ERP (`supabase/portal-licencias/`) en el SQL Editor de Supabase, crea los vendedores en Auth, agrégalos a `public.vendedores` y desactiva el registro público.
 5. Deploy. Sitio: `*.vercel.app` (o dominio propio). Portal: `/licencias`.
 
 ## Versionamiento
