@@ -58,7 +58,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 - TypeScript estricto, sin `ignoreBuildErrors` (no se ocultan errores).
 - Datos del cotizador validados y limitados; consentimiento Ley 1581 de 2012.
 - No se guardan mensajes del chat ni datos en servidores propios.
-- Portal `/licencias`: solo emiten las cuentas de `public.vendedores` (Supabase) o de `LICENCIAS_EMAILS_PERMITIDOS` (Vercel); antes de firmar comprueba que la llave privada sea la pareja de la que trae cada programa; la API valida el `Origin` y no devuelve detalles internos; RLS limita la tabla a `public.vendedores`.
+- Portal `/licencias`: solo emiten las cuentas de `public.vendedores` (Supabase); antes de firmar comprueba que la llave privada sea la pareja de la que trae cada programa; la API valida el `Origin` y no devuelve detalles internos; RLS limita la tabla a `public.vendedores`.
 - Dependencias: `npm audit` en 0 (Next.js 16.5.0 corrige RCE críticas de 16.4.x).
 
 ## Privacidad
@@ -69,7 +69,7 @@ El cotizador envía el resumen por WhatsApp/correo del propio cliente y el asist
 
 1. Repo: `1233-ASMG/urvicod-web`.
 2. Framework: Next.js (autodetectado).
-3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `LICENCIAS_EMAILS_PERMITIDOS`, `DALMATA_LICENCIA_PRIVADA`). La service role **no** hace falta.
+3. Para el portal de licencias, pega en *Settings → Environment Variables* las claves listadas en `docs/portal-licencias.md` (`NEXT_PUBLIC_SUPABASE_*`, `DALMATA_LICENCIA_PRIVADA`, `SMARTPARKING_LICENCIA_PRIVADA`). La service role **no** hace falta.
 4. Aplica en orden las migraciones del repo privado Dalmata-ERP (`supabase/portal-licencias/`) en el SQL Editor de Supabase, crea los vendedores en Auth, agrégalos a `public.vendedores` y desactiva el registro público.
 5. Deploy. Sitio: `*.vercel.app` (o dominio propio). Portal: `/licencias`.
 

@@ -33,9 +33,10 @@ function decodificar(token) {
 
 // --- Validación de entrada ---
 assert.throws(() => parsearEntradaSmartParking({ machineId: 'xyz', nit: '9001', razonSocial: 'A' }), /Machine ID/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '', razonSocial: 'A' }), /NIT/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '9001', razonSocial: 'A', venceEl: '2001-01-01' }), /ya pasó/)
-assert.throws(() => parsearEntradaSmartParking({ nit: '9001', razonSocial: 'A', versionMax: 0 }), /versión/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: '', nit: '9001', razonSocial: 'A' }), /Machine ID/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: '3FA2C19B07D4E8A1', nit: '', razonSocial: 'A' }), /NIT/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: '3FA2C19B07D4E8A1', nit: '9001', razonSocial: 'A', venceEl: '2001-01-01' }), /ya pasó/)
+assert.throws(() => parsearEntradaSmartParking({ machineId: '3FA2C19B07D4E8A1', nit: '9001', razonSocial: 'A', versionMax: 0 }), /versión/)
 const entrada = parsearEntradaSmartParking({
   machineId: '3fa2c19b07d4e8a1',
   nit: '901.555.444-5',

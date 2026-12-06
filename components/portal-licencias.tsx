@@ -408,7 +408,7 @@ export function PortalLicencias() {
         </h2>
         <p className="mt-1 mb-5 max-w-2xl text-sm text-texto-suave">
           {esSmartParking
-            ? 'SmartParking: pega el Machine ID que muestra el programa al activar (o déjalo vacío para no atar la licencia a un PC). Sin fecha de vencimiento la licencia es perpetua.'
+            ? 'SmartParking: pega el Machine ID que muestra el programa al activar. La licencia queda atada a ese PC. Sin fecha de vencimiento la licencia es perpetua.'
             : 'Pega los datos del cliente. La licencia es perpetua; la fecha solo limita hasta cuándo puede instalar actualizaciones nuevas.'}
         </p>
 
@@ -450,10 +450,10 @@ export function PortalLicencias() {
           </p>
           <label className="block text-sm md:col-span-2">
             <span className="mb-1.5 block text-texto-suave">
-              {esSmartParking ? 'Machine ID (opcional)' : 'ID del equipo'}
+              {esSmartParking ? 'Machine ID' : 'ID del equipo'}
             </span>
             <input
-              required={!esSmartParking}
+              required
               value={formulario.equipo}
               onChange={(e) => setFormulario((f) => ({ ...f, equipo: e.target.value }))}
               placeholder={

@@ -36,25 +36,10 @@ type CuerpoOk = {
 type CuerpoError = { ok: false; error: string }
 
 /**
- * Correos autorizados a emitir licencias (LICENCIAS_EMAILS_PERMITIDOS, separados por coma).
- * Estar autenticado en Supabase NO basta: si el registro público está activo, cualquiera
- * puede crear una cuenta. Sin la variable, el portal no emite licencias.
+ * Solo emiten las cuentas que estén en public.vendedores (auditoría M7: una sola fuente de
+ * verdad, la misma que exige la RLS al guardar). La tabla solo se edita desde el SQL Editor.
  */
-function emailPermitido(email: string | undefined): boolean {
-  const lista = String(process.env.LICENCIAS_EMAILS_PERMITIDOS ?? '')
-    .split(/[,;\s]+/)
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-  return !!email && lista.includes(email.toLowerCase())
-}
-
-/**
- * Puede emitir quien esté en LICENCIAS_EMAILS_PERMITIDOS (Vercel) o en public.vendedores
- * (Supabase). La tabla solo se edita desde el SQL Editor o con service role, así que
- * nadie se agrega solo desde el navegador.
- */
-async function puedeEmitir(supabase: ClienteSupabase, email: string | undefined): Promise<boolean> {
-  if (emailPermitido(email)) return true
+async function puedeEmitir(supabase: ClienteSupabase): Promise<boolean> {
   const { data, error } = await supabase.rpc('es_vendedor')
   if (error) console.error('[licencias/generar] es_vendedor', error)
   return !error && data === true
@@ -96,12 +81,12 @@ export async function POST(request: Request) {
       return NextResponse.json<CuerpoError>({ ok: false, error: 'Debes iniciar sesión para generar licencias.' }, { status: 401 })
     }
 
-    if (!(await puedeEmitir(supabase, user.email))) {
+    if (!(await puedeEmitir(supabase))) {
       return NextResponse.json<CuerpoError>(
         {
           ok: false,
           error:
-            'Tu cuenta no está autorizada para emitir licencias. Agrégala a public.vendedores en Supabase o a LICENCIAS_EMAILS_PERMITIDOS en Vercel.',
+            'Tu cuenta no está autorizada para emitir licencias. Pide al administrador que la agregue como vendedor.',
         },
         { status: 403 },
       )
@@ -152,7 +137,7 @@ export async function POST(request: Request) {
           {
             ok: false,
             error:
-              'La llave DALMATA_LICENCIA_PRIVADA de Vercel no corresponde a la que trae DalmatianCount MYR: el programa rechazaría la licencia. No se emitió nada.',
+              'La configuración de firma del servidor no coincide con la del programa. No se emitió nada; avisa al administrador.',
           },
           { status: 500 },
         )
@@ -161,7 +146,7 @@ export async function POST(request: Request) {
     } catch (err) {
       console.error('[licencias/generar] firma', err)
       return NextResponse.json<CuerpoError>(
-        { ok: false, error: 'No se pudo firmar la licencia. Revisa DALMATA_LICENCIA_PRIVADA en el servidor.' },
+        { ok: false, error: 'No se pudo firmar la licencia por un problema de configuración del servidor. Avisa al administrador.' },
         { status: 500 },
       )
     }
@@ -207,7 +192,7 @@ function errorGuardado(error: unknown) {
     {
       ok: false,
       error:
-        'La licencia se firmó pero no se guardó en el historial. ¿Están aplicadas las migraciones SQL y las políticas RLS del portal?',
+        'La licencia no se guardó en el historial, así que no se entrega. Intenta de nuevo o avisa al administrador.',
     },
     { status: 500 },
   )
@@ -234,7 +219,7 @@ async function generarSmartParking(supabase: ClienteSupabase, userId: string, js
         {
           ok: false,
           error:
-            'La llave SMARTPARKING_LICENCIA_PRIVADA de Vercel no corresponde a la que trae MR SmartParking: el programa rechazaría la licencia. No se emitió nada.',
+            'La configuración de firma del servidor no coincide con la del programa. No se emitió nada; avisa al administrador.',
         },
         { status: 500 },
       )
@@ -243,7 +228,7 @@ async function generarSmartParking(supabase: ClienteSupabase, userId: string, js
   } catch (err) {
     console.error('[licencias/generar] firma smartparking', err)
     return NextResponse.json<CuerpoError>(
-      { ok: false, error: 'No se pudo firmar la licencia. Revisa SMARTPARKING_LICENCIA_PRIVADA en el servidor.' },
+      { ok: false, error: 'No se pudo firmar la licencia por un problema de configuración del servidor. Avisa al administrador.' },
       { status: 500 },
     )
   }

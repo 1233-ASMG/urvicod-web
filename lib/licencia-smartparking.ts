@@ -6,7 +6,7 @@
  * valida el escritorio en `software-smartparking/src/services/license.js`:
  *   - sid === 3 (SOFTWARE_ID del parqueadero)
  *   - major_max >= versión mayor instalada
- *   - machine_id opcional: si viene, debe coincidir con el "Machine ID" del PC
+ *   - machine_id obligatorio desde el portal (auditoría A7); debe coincidir con el "Machine ID" del PC
  *   - exp opcional: si viene, la licencia deja de valer en esa fecha
  *
  * La llave privada RSA solo se lee en el servidor (SMARTPARKING_LICENCIA_PRIVADA).
@@ -63,7 +63,10 @@ export function parsearEntradaSmartParking(cuerpo: unknown): EntradaLicenciaSmar
   const equipos = Number(raw.equipos ?? raw.usuarios ?? 1)
   const venceEl = String(raw.venceEl ?? '').trim()
 
-  if (machineId && !MACHINE_ID.test(machineId)) {
+  if (!machineId) {
+    throw new Error('Pega el Machine ID que muestra SmartParking: sin él la licencia serviría en cualquier PC')
+  }
+  if (!MACHINE_ID.test(machineId)) {
     throw new Error('El Machine ID debe tener 16 caracteres (0-9 y A-F), tal como lo muestra SmartParking')
   }
   if (!nit.replace(/\D/g, '')) throw new Error('Escribe el NIT de la empresa')
