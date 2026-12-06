@@ -18,6 +18,8 @@ import { readFileSync } from 'node:fs'
 
 export const SMARTPARKING_SOFTWARE_ID = 3
 export const SMARTPARKING_ISSUER = 'mrsmartservice'
+/** Identifica la llave con que se firmó; permite cambiarla en el futuro sin adivinar. */
+export const SMARTPARKING_KID = 'sp-2026-12-05'
 
 export type EntradaLicenciaSmartParking = {
   /** Machine ID del PC (16 caracteres hex). Vacío = licencia sin atar a un equipo. */
@@ -140,7 +142,7 @@ export function firmarJwtRs256(payload: object, privadaPem: string): string {
   if (llave.asymmetricKeyType !== 'rsa') {
     throw new Error('SMARTPARKING_LICENCIA_PRIVADA debe ser una llave RSA (RS256)')
   }
-  const cabecera = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  const cabecera = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: SMARTPARKING_KID }))
   const cuerpo = b64url(JSON.stringify(payload))
   const firma = sign('RSA-SHA256', Buffer.from(`${cabecera}.${cuerpo}`), llave)
   return `${cabecera}.${cuerpo}.${b64url(firma)}`
