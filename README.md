@@ -11,7 +11,7 @@ Página comercial de **URVICOD**: páginas web, software a la medida y chatbots 
 - [Next.js 16](https://nextjs.org) + React 19 + TypeScript (modo estricto)
 - Tailwind CSS v4
 - Lucide (iconos)
-- Sitio público sin backend: cotizador y chat funcionan 100% en el navegador (**costo $0**)
+- Sitio público: cotizador y chat funcionan 100% en el navegador (**costo $0**); el registro de visitas y descargas usa la API de Next + Supabase
 - Portal interno `/licencias`: API de Next + Supabase (Auth y tabla `licencias`)
 
 ## Cómo ejecutar
@@ -39,6 +39,7 @@ Variables de entorno: copia `.env.example` a `.env.local`. El sitio marketing fu
 | `lib/licencia-firma.ts` | Canonicalización + firma compatible con Dalmata-ERP |
 | `public/` | Favicon SVG y recursos estáticos |
 | `docs/portal-licencias.md` | Env vars de Vercel, migración SQL y guía rápida del vendedor |
+| `docs/visitas-y-descargas.md` | Registro de visitas, bloqueo de IPs y contador de descargas (cuadros de administrador en `/licencias`) |
 
 ## Cómo editar lo más común
 

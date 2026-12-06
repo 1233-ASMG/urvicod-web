@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Cómo URVICOD trata los datos personales según la Ley 1581 de 2012 de Colombia.',
 }
 
-/** Política de datos simple y honesta (Fase 1: no hay base de datos ni seguimiento oculto). */
+/** Política de datos simple y honesta. Describe el registro de visitas y descargas (RegistroActividad). */
 export default function PaginaPrivacidad() {
   return (
     <main id="contenido" className="mx-auto max-w-3xl px-4 pt-28 pb-16 md:px-6">
@@ -25,14 +25,34 @@ export default function PaginaPrivacidad() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-white">2. Qué datos recogemos</h2>
           <p>
-            Solo los que tú escribes en el cotizador (nombre o empresa y la descripción de tu idea) y únicamente si decides
-            enviarlos. El envío ocurre por WhatsApp o por tu propio correo: esta página no tiene base de datos y no almacena tu
-            información en servidores propios.
+            <strong className="text-white">Lo que tú escribes:</strong> los datos del cotizador (nombre o empresa y la descripción de
+            tu idea), solo si decides enviarlos. El envío ocurre por WhatsApp o por tu propio correo; no se guardan en nuestros
+            servidores.
+          </p>
+          <p className="mt-3">
+            <strong className="text-white">Registro de visitas:</strong> cuando abres esta página guardamos tu dirección IP pública,
+            la ubicación aproximada que se deduce de ella (país, región y ciudad; no tu ubicación exacta ni GPS), el tipo de
+            dispositivo, sistema operativo y navegador, el tamaño de pantalla, el idioma, las páginas que visitas, desde qué sitio
+            llegaste, la hora de entrada y cuánto tiempo permaneces. No usamos cookies de seguimiento, no te identificamos por
+            nombre y no accedemos a datos de tu dispositivo ni de tu red local.
+          </p>
+          <p className="mt-3">
+            <strong className="text-white">Descargas:</strong> al descargar un instalador contamos la descarga con su fecha y ciudad
+            aproximada, sin guardar tu IP.
           </p>
         </section>
         <section>
           <h2 className="mb-2 text-lg font-semibold text-white">3. Para qué los usamos</h2>
-          <p>Exclusivamente para preparar tu cotización y comunicarnos contigo sobre tu proyecto. No vendemos ni cedemos tus datos a terceros con fines de publicidad.</p>
+          <p>
+            Los datos del cotizador, exclusivamente para preparar tu cotización y comunicarnos contigo sobre tu proyecto. El
+            registro de visitas, para la seguridad del sitio (detectar y bloquear accesos abusivos) y para saber cuántas personas
+            nos visitan. No vendemos ni cedemos tus datos a terceros con fines de publicidad.
+          </p>
+          <p className="mt-3">
+            <strong className="text-white">Cuánto tiempo:</strong> el registro de visitas se borra automáticamente a los 30 días.
+            Solo el responsable tiene acceso a él. Se almacena en Supabase y la página se sirve desde Vercel, proveedores que
+            actúan como encargados del tratamiento.
+          </p>
         </section>
         <section>
           <h2 className="mb-2 text-lg font-semibold text-white">4. Asistente automático</h2>
@@ -47,7 +67,7 @@ export default function PaginaPrivacidad() {
         </section>
         <section>
           <h2 className="mb-2 text-lg font-semibold text-white">6. Cambios</h2>
-          <p>Si en el futuro esta página incorpora formularios con servidor, analítica o chatbots con IA, esta política se actualizará antes de activar esas funciones.</p>
+          <p>Si en el futuro esta página incorpora nuevos formularios con servidor, otra analítica o chatbots con IA, esta política se actualizará antes de activar esas funciones.</p>
         </section>
       </div>
 
